@@ -1,0 +1,218 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/HUD.gd" id="1"]
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("1")
+
+[node name="TopBar" type="Panel" parent="."]
+offset_left = 20.0
+offset_top = 12.0
+offset_right = 1260.0
+offset_bottom = 58.0
+
+[node name="CoinsLabel" type="Label" parent="TopBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 180.0
+offset_bottom = 38.0
+text = "Moedas: 180"
+
+[node name="LivesLabel" type="Label" parent="TopBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 10.0
+offset_right = 340.0
+offset_bottom = 38.0
+text = "Base: 20"
+
+[node name="CountdownLabel" type="Label" parent="TopBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 360.0
+offset_top = 10.0
+offset_right = 620.0
+offset_bottom = 38.0
+text = "Rumo ao dia 24"
+
+[node name="IncomeLabel" type="Label" parent="TopBar"]
+layout_mode = 0
+offset_left = 650.0
+offset_top = 10.0
+offset_right = 970.0
+offset_bottom = 38.0
+text = "Renda: +12 moedas / 5s"
+
+[node name="PauseButton" type="Button" parent="TopBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 6.0
+offset_right = 1120.0
+offset_bottom = 40.0
+text = "Pausar"
+
+[node name="MuteButton" type="Button" parent="TopBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 1130.0
+offset_top = 6.0
+offset_right = 1220.0
+offset_bottom = 40.0
+text = "Som: ON"
+
+[node name="BuildBar" type="Panel" parent="."]
+offset_left = 20.0
+offset_top = 625.0
+offset_right = 930.0
+offset_bottom = 708.0
+
+[node name="GuardButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 9.0
+offset_right = 208.0
+offset_bottom = 72.0
+text = "Guarda do Porto 80"
+
+[node name="SurferButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 214.0
+offset_top = 9.0
+offset_right = 414.0
+offset_bottom = 72.0
+text = "Surfista 110"
+
+[node name="FanButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 420.0
+offset_top = 9.0
+offset_right = 620.0
+offset_bottom = 72.0
+text = "Ventilador 100"
+
+[node name="SolarButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 626.0
+offset_top = 9.0
+offset_right = 826.0
+offset_bottom = 72.0
+text = "Refletor 140"
+
+[node name="BuildHint" type="Label" parent="."]
+offset_left = 24.0
+offset_top = 592.0
+offset_right = 1000.0
+offset_bottom = 620.0
+text = "Aliados: clique no cartao e numa pista. Renda +12/5s; inimigos derrotados rendem +10/+24. Torres nos marcadores."
+
+[node name="WarningPanel" type="Panel" parent="." unique_name_in_owner=true]
+visible = true
+offset_right = 1280.0
+offset_bottom = 720.0
+
+[node name="WarningTitle" type="Label" parent="WarningPanel"]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 160.0
+offset_right = 890.0
+offset_bottom = 220.0
+theme_override_font_sizes/font_size = 32
+text = "Plantao do Dia 24"
+horizontal_alignment = 1
+
+[node name="WarningText" type="Label" parent="WarningPanel"]
+layout_mode = 0
+offset_left = 340.0
+offset_top = 230.0
+offset_right = 940.0
+offset_bottom = 390.0
+text = "Aviso: humor com invasao de bonecos de neve, defesa de base e dano leve a personagens. Celebracao de fim de ano nao-crista em porto tropical. Jogue no mouse; clique para construir, upgrade com clique esquerdo e venda com clique direito."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="StartButton" type="Button" parent="WarningPanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 430.0
+offset_right = 740.0
+offset_bottom = 480.0
+text = "Comecar plantao"
+
+[node name="ExitButton" type="Button" parent="WarningPanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 495.0
+offset_right = 740.0
+offset_bottom = 545.0
+text = "Sair sem punicao"
+
+[node name="PausePanel" type="Panel" parent="." unique_name_in_owner=true]
+visible = false
+offset_left = 430.0
+offset_top = 220.0
+offset_right = 850.0
+offset_bottom = 500.0
+
+[node name="PauseLabel" type="Label" parent="PausePanel"]
+layout_mode = 0
+offset_left = 140.0
+offset_top = 30.0
+offset_right = 280.0
+offset_bottom = 70.0
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PausePanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 100.0
+offset_right = 310.0
+offset_bottom = 145.0
+text = "Retomar"
+
+[node name="RestartButton" type="Button" parent="PausePanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 160.0
+offset_right = 310.0
+offset_bottom = 205.0
+text = "Reiniciar"
+
+[node name="MenuButton" type="Button" parent="PausePanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 220.0
+offset_right = 310.0
+offset_bottom = 265.0
+text = "Sair sem punicao"
+
+[node name="EndPanel" type="Panel" parent="." unique_name_in_owner=true]
+visible = false
+offset_left = 430.0
+offset_top = 250.0
+offset_right = 850.0
+offset_bottom = 500.0
+
+[node name="EndLabel" type="Label" parent="EndPanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 40.0
+offset_right = 360.0
+offset_bottom = 90.0
+text = "Fim"
+horizontal_alignment = 1
+
+[node name="EndRestartButton" type="Button" parent="EndPanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 130.0
+offset_right = 310.0
+offset_bottom = 175.0
+text = "Reiniciar"
+
+[node name="EndMenuButton" type="Button" parent="EndPanel" unique_name_in_owner=true]
+layout_mode = 0
+offset_left = 110.0
+offset_top = 185.0
+offset_right = 310.0
+offset_bottom = 230.0
+text = "Voltar ao menu"
