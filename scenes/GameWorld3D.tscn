@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/GameWorld3D.gd" id="1"]
+
+[node name="GameWorld" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+projection = 1
+size = 36.0
+current = true
+
+[node name="Lanes" type="Node3D" parent="."]
+
+[node name="TowerSlots" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Towers" type="Node3D" parent="."]
+
+[node name="Allies" type="Node3D" parent="."]
+
+[node name="Projectiles" type="Node3D" parent="."]
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 1.0
