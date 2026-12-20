@@ -25,16 +25,27 @@ var progress: float = 0.0
 var attack_left: float = 0.0
 var visual_root: Node3D
 var health_fill: MeshInstance3D
+var movement_time: float = 0.0
+var model_base_position: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	health = max_health
 	add_to_group("enemies")
-	visual_root = Model3DUtils.attach_normalized_model(self, ENEMY_MODEL, 3.25)
-	visual_root.rotation.y = -PI * 0.5
+	visual_root = Model3DUtils.attach_normalized_model(self, ENEMY_MODEL, 4.1, "enemy")
+	_visuals_face_camera()
+	model_base_position = visual_root.position
 	if enemy_type == "tank":
 		visual_root.scale *= 1.16
 	_create_health_bar()
 	_update_health_bar()
+
+func _visuals_face_camera() -> void:
+	if visual_root == null:
+		return
+	var camera_position: Vector3 = get_viewport().get_camera_3d().global_position
+	visual_root.look_at(Vector3(camera_position.x, visual_root.global_position.y, camera_position.z), Vector3.UP)
+	visual_root.rotate_y(PI)
+	visual_root.rotate_y(deg_to_rad(-90.0))
 
 func _physics_process(delta: float) -> void:
 	if dead or is_queued_for_deletion() or GameManager.state != GameManager.RunState.PLAYING:
@@ -45,6 +56,7 @@ func _physics_process(delta: float) -> void:
 		slow_factor = 1.0
 	var blocker: Ally3D = _find_blocker()
 	if blocker != null:
+		_update_movement_animation(delta, false)
 		attack_left = maxf(0.0, attack_left - delta)
 		if attack_left <= 0.0:
 			blocker.take_damage(attack_damage)
@@ -52,9 +64,28 @@ func _physics_process(delta: float) -> void:
 		return
 	progress += move_speed * WORLD_SCALE * slow_factor * delta
 	global_position.x = 30.0 - progress
+	_update_movement_animation(delta, true)
 	if global_position.x <= -30.0:
 		reached_port.emit(self)
 		_die(false)
+
+func _update_movement_animation(delta: float, moving: bool) -> void:
+	if visual_root == null:
+		return
+	if moving:
+		movement_time += delta * (move_speed / 12.0)
+	else:
+		movement_time = move_thick(movement_time, 0.0, delta * 8.0)
+	var stride: float = sin(movement_time) if moving else 0.0
+	visual_root.position = model_base_position + Vector3(0.0, absf(stride) * 0.10, 0.0)
+	visual_root.rotation.z = stride * 0.035
+
+func move_thick(value: float, target: float, amount: float) -> float:
+	if value < target:
+		return minf(value + amount, target)
+	if value > target:
+		return maxf(value - amount, target)
+	return target
 
 func _find_blocker() -> Ally3D:
 	var nearest: Ally3D

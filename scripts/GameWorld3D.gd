@@ -78,8 +78,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _create_camera_environment() -> void:
 	game_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	game_camera.position = Vector3(0.0, 36.0, 32.0)
-	game_camera.look_at(Vector3.ZERO, Vector3.UP)
+	game_camera.position = Vector3(38.0, 30.0, 48.0)
+	game_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	game_camera.current = true
 	_resize_camera()
 
@@ -107,7 +107,7 @@ func _resize_camera() -> void:
 	if viewport_size.y <= 0.0:
 		return
 	var aspect: float = viewport_size.x / viewport_size.y
-	game_camera.size = maxf(36.0, 64.0 / maxf(aspect, 0.1))
+	game_camera.size = maxf(48.0, 68.0 / maxf(aspect, 0.1))
 
 func _create_board() -> void:
 	_add_box(lanes_root, "TropicalSand", Vector3(66.0, 0.7, 30.0),

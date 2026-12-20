@@ -21,6 +21,8 @@ var dead: bool = false
 var ally_type: StringName = "guard"
 var visual_root: Node3D
 var health_fill: MeshInstance3D
+var movement_time: float = 0.0
+var model_base_position: Vector3 = Vector3.ZERO
 
 func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 	ally_type = kind
@@ -44,11 +46,21 @@ func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 func _ready() -> void:
 	health = max_health
 	add_to_group("allies")
-	visual_root = Model3DUtils.attach_normalized_model(self, ALLY_MODEL, 3.35)
-	visual_root.rotation.y = PI * 0.5
+	visual_root = Model3DUtils.attach_normalized_model(self, ALLY_MODEL, 4.2, "ally")
+	_visuals_face_camera()
+	model_base_position = visual_root.position
 	_create_base_marker()
 	_create_health_bar()
 	_update_health_bar()
+
+func _visuals_face_camera() -> void:
+	if visual_root == null:
+		return
+	var camera_position: Vector3 = get_viewport().get_camera_3d().global_position
+	visual_root.look_at(Vector3(camera_position.x, visual_root.global_position.y, camera_position.z), Vector3.UP)
+	visual_root.rotate_y(PI)
+	visual_root.rotate_y(deg_to_rad(-90.0))
+	visual_root.rotate_y(PI)
 
 func _physics_process(delta: float) -> void:
 	if dead or GameManager.state != GameManager.RunState.PLAYING:
@@ -57,13 +69,36 @@ func _physics_process(delta: float) -> void:
 	var target: Enemy3D = _find_target()
 	if target == null:
 		global_position.x = minf(28.0, global_position.x + move_speed * WORLD_SCALE * delta)
+		_update_movement_animation(delta, true)
 		return
 	if global_position.distance_to(target.global_position) > attack_range * WORLD_SCALE:
 		global_position.x = minf(target.global_position.x - attack_range * WORLD_SCALE,
 			global_position.x + move_speed * WORLD_SCALE * delta)
+		_update_movement_animation(delta, true)
 	elif attack_left <= 0.0:
 		target.take_damage(attack_damage)
 		attack_left = attack_cooldown
+		_update_movement_animation(delta, false)
+	else:
+		_update_movement_animation(delta, false)
+
+func _update_movement_animation(delta: float, moving: bool) -> void:
+	if visual_root == null:
+		return
+	if moving:
+		movement_time += delta * (move_speed / 12.0)
+	else:
+		movement_time = move_thick(movement_time, 0.0, delta * 8.0)
+	var stride: float = sin(movement_time) if moving else 0.0
+	visual_root.position = model_base_position + Vector3(0.0, absf(stride) * 0.10, 0.0)
+	visual_root.rotation.z = stride * 0.035
+
+func move_thick(value: float, target: float, amount: float) -> float:
+	if value < target:
+		return minf(value + amount, target)
+	if value > target:
+		return maxf(value - amount, target)
+	return target
 
 func _find_target() -> Enemy3D:
 	var best: Enemy3D

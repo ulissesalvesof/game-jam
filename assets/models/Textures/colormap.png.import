@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djlflyivhdj42"
-path="res://.godot/imported/Lacaios do Dia 24.icon.png-77ea2eeff516b71205c5a3a4c34e5395.ctex"
+uid="uid://dmbx5msriavg3"
+path="res://.godot/imported/colormap.png-8189f3c9e30f86aaa136872b6ce58318.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Lacaios do Dia 24.icon.png"
-dest_files=["res://.godot/imported/Lacaios do Dia 24.icon.png-77ea2eeff516b71205c5a3a4c34e5395.ctex"]
+source_file="res://assets/models/Textures/colormap.png"
+dest_files=["res://.godot/imported/colormap.png-8189f3c9e30f86aaa136872b6ce58318.ctex"]
 
 [params]
 

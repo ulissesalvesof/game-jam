@@ -60,49 +60,62 @@ offset_bottom = 40.0
 text = "Som: ON"
 
 [node name="BuildBar" type="Panel" parent="."]
-offset_left = 20.0
-offset_top = 625.0
-offset_right = 930.0
-offset_bottom = 708.0
+anchor_left = 0.025
+anchor_top = 1.0
+anchor_right = 0.72
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -78.0
+offset_right = 0.0
+offset_bottom = -8.0
 
-[node name="GuardButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 9.0
-offset_right = 208.0
-offset_bottom = 72.0
+[node name="HBoxContainer" type="HBoxContainer" parent="BuildBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+theme_override_constants/separation = 6
+
+[node name="GuardButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "Guarda do Porto 80"
 
-[node name="SurferButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
-layout_mode = 0
-offset_left = 214.0
-offset_top = 9.0
-offset_right = 414.0
-offset_bottom = 72.0
+[node name="SurferButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "Surfista 110"
 
-[node name="FanButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
-layout_mode = 0
-offset_left = 420.0
-offset_top = 9.0
-offset_right = 620.0
-offset_bottom = 72.0
+[node name="FanButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "Ventilador 100"
 
-[node name="SolarButton" type="Button" parent="BuildBar" unique_name_in_owner=true]
-layout_mode = 0
-offset_left = 626.0
-offset_top = 9.0
-offset_right = 826.0
-offset_bottom = 72.0
+[node name="SolarButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 text = "Refletor 140"
 
 [node name="BuildHint" type="Label" parent="."]
-offset_left = 24.0
-offset_top = 592.0
-offset_right = 1000.0
-offset_bottom = 620.0
-text = "Aliados: clique no cartao e numa pista. Renda +12/5s; inimigos derrotados rendem +10/+24. Torres nos marcadores."
+anchor_left = 0.025
+anchor_top = 1.0
+anchor_right = 0.72
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_top = -96.0
+offset_right = 0.0
+offset_bottom = -78.0
+theme_override_font_sizes/font_size = 11
+text = "Clique em uma unidade e depois numa pista."
+horizontal_alignment = 1
 
 [node name="WarningPanel" type="Panel" parent="." unique_name_in_owner=true]
 visible = true

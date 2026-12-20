@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://br5vfxbwnrmvn"
-path="res://.godot/imported/Lacaios do Dia 24.apple-touch-icon.png-6a5b0b98783537a2d24084b0da9973cc.ctex"
+uid="uid://dgpfrgcdjgy5d"
+path="res://.godot/imported/colormap.png-3c27dc95f3cddabdb9c5898d3eafe108.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Lacaios do Dia 24.apple-touch-icon.png"
-dest_files=["res://.godot/imported/Lacaios do Dia 24.apple-touch-icon.png-6a5b0b98783537a2d24084b0da9973cc.ctex"]
+source_file="res://assets/models/colormap.png"
+dest_files=["res://.godot/imported/colormap.png-3c27dc95f3cddabdb9c5898d3eafe108.ctex"]
 
 [params]
 

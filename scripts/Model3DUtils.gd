@@ -1,7 +1,10 @@
 class_name Model3DUtils
 extends RefCounted
 
-static func attach_normalized_model(parent: Node3D, packed_scene: PackedScene, target_height: float) -> Node3D:
+const COLORMAP: Texture2D = preload("res://assets/models/Textures/colormap.png")
+
+static func attach_normalized_model(parent: Node3D, packed_scene: PackedScene, target_height: float,
+		model_role: StringName = "neutral") -> Node3D:
 	var visual_root: Node3D = Node3D.new()
 	visual_root.name = "Model"
 	parent.add_child(visual_root)
@@ -9,6 +12,7 @@ static func attach_normalized_model(parent: Node3D, packed_scene: PackedScene, t
 
 	var meshes: Array[MeshInstance3D] = []
 	_collect_meshes(visual_root, meshes)
+	_apply_missing_texture_fallbacks(meshes)
 	var bounds: AABB = _get_bounds(visual_root, meshes)
 	if bounds.size.y > 0.001:
 		var model_scale: float = target_height / bounds.size.y
@@ -17,6 +21,17 @@ static func attach_normalized_model(parent: Node3D, packed_scene: PackedScene, t
 		visual_root.position = Vector3(-center.x, -bounds.position.y, -center.z) * model_scale
 	_play_default_animation(visual_root)
 	return visual_root
+
+static func _apply_missing_texture_fallbacks(meshes: Array[MeshInstance3D]) -> void:
+	for mesh_instance: MeshInstance3D in meshes:
+		if mesh_instance.mesh == null:
+			continue
+		var fallback: StandardMaterial3D = StandardMaterial3D.new()
+		fallback.albedo_texture = COLORMAP
+		fallback.albedo_color = Color.WHITE
+		fallback.roughness = 0.82
+		fallback.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+		mesh_instance.material_override = fallback
 
 static func _get_bounds(root: Node3D, meshes: Array[MeshInstance3D]) -> AABB:
 	var bounds: AABB = AABB()

@@ -5,11 +5,11 @@ signal build_tower_requested(kind: StringName)
 @onready var coins_label: Label = get_node("TopBar/CoinsLabel") as Label
 @onready var lives_label: Label = get_node("TopBar/LivesLabel") as Label
 @onready var countdown_label: Label = get_node("TopBar/CountdownLabel") as Label
-@onready var fan_button: Button = get_node("BuildBar/FanButton") as Button
-@onready var solar_button: Button = get_node("BuildBar/SolarButton") as Button
+@onready var fan_button: Button = get_node("BuildBar/HBoxContainer/FanButton") as Button
+@onready var solar_button: Button = get_node("BuildBar/HBoxContainer/SolarButton") as Button
 @onready var pause_button: Button = get_node("TopBar/PauseButton") as Button
-@onready var guard_button: Button = get_node("BuildBar/GuardButton") as Button
-@onready var surfer_button: Button = get_node("BuildBar/SurferButton") as Button
+@onready var guard_button: Button = get_node("BuildBar/HBoxContainer/GuardButton") as Button
+@onready var surfer_button: Button = get_node("BuildBar/HBoxContainer/SurferButton") as Button
 @onready var warning_panel: Panel = get_node("WarningPanel") as Panel
 @onready var pause_panel: Panel = get_node("PausePanel") as Panel
 @onready var end_panel: Panel = get_node("EndPanel") as Panel
