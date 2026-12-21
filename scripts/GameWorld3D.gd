@@ -1,6 +1,8 @@
 class_name GameWorld3D
 extends Node3D
 
+signal banner_requested(text: String, is_alert: bool)
+
 const ENEMY_SCENE: PackedScene = preload("res://scenes/Enemy3D.tscn")
 const TOWER_SCENE: PackedScene = preload("res://scenes/Tower3D.tscn")
 const ALLY_SCENE: PackedScene = preload("res://scenes/Ally3D.tscn")
@@ -24,9 +26,24 @@ var slot_occupied: Dictionary = {}
 var tower_slots: Dictionary = {}
 var spawn_count: int = 0
 var ally_deploy_cooldown: float = 0.0
+var boss_spawned: bool = false
 var build_preview: MeshInstance3D
 var fan_data: TowerData
 var solar_data: TowerData
+var camera_yaw: float = 38.0
+var camera_pitch: float = 30.0
+var camera_distance: float = 61.0
+var lane_alert_meshes: Array[MeshInstance3D] = []
+var lane_alert_timers: Array[float] = []
+var lane_alert_is_boss: Array[bool] = []
+var pending_spawns: Array[Dictionary] = []
+var alert_pulse_time: float = 0.0
+var horde_took_damage: bool = false
+const HORDE_CLEAN_BONUS: int = 20
+var blizzard_lane: int = -1
+var blizzard_overlay: MeshInstance3D
+var flooded_slots: Dictionary = {}
+var slot_markers: Array[MeshInstance3D] = []
 
 func _ready() -> void:
 	_create_camera_environment()
@@ -37,6 +54,7 @@ func _ready() -> void:
 	spawn_timer.timeout.connect(_on_spawn_timer)
 	GameManager.round_started.connect(_on_round_started)
 	GameManager.state_changed.connect(_on_game_state_changed)
+	GameManager.horde_changed.connect(_on_horde_changed)
 	get_viewport().size_changed.connect(_resize_camera)
 	if GameManager.state == GameManager.RunState.PLAYING:
 		_on_round_started()
@@ -45,8 +63,12 @@ func _process(delta: float) -> void:
 	if GameManager.state != GameManager.RunState.PLAYING:
 		return
 	ally_deploy_cooldown = maxf(0.0, ally_deploy_cooldown - delta)
-	var progress: float = 1.0 - GameManager.time_to_dec_24 / GameManager.countdown_total
-	var interval: float = lerpf(4.0, 2.0, clampf(progress, 0.0, 1.0))
+	_update_lane_alerts(delta)
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	var horde_progress: float = float(GameManager.current_horde - 1) / float(GameManager.HORDE_COUNT - 1)
+	var interval: float = lerpf(3.8, 2.1, clampf(horde_progress, 0.0, 1.0)) * float(theme["interval_mult"])
+	if GameManager.current_horde == 5:
+		interval = 2.8 * float(theme["interval_mult"])
 	if spawn_timer.wait_time != interval:
 		spawn_timer.wait_time = interval
 
@@ -78,11 +100,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _create_camera_environment() -> void:
 	game_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	game_camera.position = Vector3(38.0, 30.0, 48.0)
-	game_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+	camera_yaw = atan2(48.0, 38.0)
+	camera_pitch = 30.0
+	_update_camera_transform()
 	game_camera.current = true
 	_resize_camera()
-
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.08, 0.42, 0.4)
@@ -92,13 +114,28 @@ func _create_camera_environment() -> void:
 	var world_environment: WorldEnvironment = WorldEnvironment.new()
 	world_environment.environment = environment
 	add_child(world_environment)
-
 	var sunlight: DirectionalLight3D = DirectionalLight3D.new()
 	sunlight.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
 	sunlight.light_color = Color(1.0, 0.88, 0.68)
 	sunlight.light_energy = 1.3
 	sunlight.shadow_enabled = true
 	add_child(sunlight)
+
+func _update_camera_transform() -> void:
+	camera_pitch = clampf(camera_pitch, 8.0, 78.0)
+	var horizontal_distance: float = cos(deg_to_rad(camera_pitch)) * camera_distance
+	var height: float = sin(deg_to_rad(camera_pitch)) * camera_distance
+	game_camera.position = Vector3(
+		cos(camera_yaw) * horizontal_distance,
+		maxf(height, 2.0),
+		sin(camera_yaw) * horizontal_distance
+	)
+	game_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
+
+func rotate_camera(yaw_delta_degrees: float = 0.0, pitch_delta_degrees: float = 0.0) -> void:
+	camera_yaw += deg_to_rad(yaw_delta_degrees)
+	camera_pitch += pitch_delta_degrees
+	_update_camera_transform()
 
 func _resize_camera() -> void:
 	if game_camera == null:
@@ -116,6 +153,13 @@ func _create_board() -> void:
 		var color: Color = Color(0.13, 0.5, 0.42) if lane_index % 2 == 0 else Color(0.17, 0.57, 0.46)
 		_add_box(lanes_root, "Lane%d" % lane_index, Vector3(62.0, 0.24, 3.6),
 			Vector3(0.0, 0.12, LANE_Z[lane_index]), color)
+		var alert: MeshInstance3D = _add_box(lanes_root, "LaneAlert%d" % lane_index,
+			Vector3(11.0, 0.1, 3.4), Vector3(24.4, 0.29, LANE_Z[lane_index]), Color(1.0, 0.58, 0.12, 0.0))
+		alert.material_override = _make_material(Color(1.0, 0.58, 0.12, 0.0), true)
+		alert.visible = false
+		lane_alert_meshes.append(alert)
+		lane_alert_timers.append(0.0)
+		lane_alert_is_boss.append(false)
 	_add_box(lanes_root, "BaseGate", Vector3(1.2, 1.8, 24.0),
 		Vector3(-30.8, 0.9, 0.0), Color(0.44, 0.25, 0.12))
 	_add_box(lanes_root, "SpawnMarker", Vector3(0.7, 0.4, 24.0),
@@ -123,6 +167,10 @@ func _create_board() -> void:
 	for x_position: float in [-28.0, 28.0]:
 		for z_position: float in [-13.0, 13.0]:
 			_add_palm_tree(Vector3(x_position, 0.0, z_position))
+	blizzard_overlay = _add_box(lanes_root, "BlizzardOverlay", Vector3(62.0, 0.08, 3.8),
+		Vector3(0.0, 0.27, LANE_Z[0]), Color(0.78, 0.92, 1.0, 0.42))
+	blizzard_overlay.material_override = _make_material(Color(0.78, 0.92, 1.0, 0.42), true)
+	blizzard_overlay.visible = false
 
 func _add_palm_tree(tree_position: Vector3) -> void:
 	var tree: Node3D = Node3D.new()
@@ -167,6 +215,7 @@ func _create_slots() -> void:
 			marker.position = Vector3(SLOT_X[slot_index], 0.285, LANE_Z[lane_index])
 			marker.material_override = _make_material(Color(0.95, 0.79, 0.4, 0.72), true)
 			slots_root.add_child(marker)
+			slot_markers.append(marker)
 
 func _create_preview() -> void:
 	build_preview = MeshInstance3D.new()
@@ -271,7 +320,7 @@ func _nearest_slot(world_position: Vector3) -> int:
 	for lane_index: int in range(LANE_Z.size()):
 		for slot_index: int in range(SLOT_X.size()):
 			var slot_id: int = lane_index * SLOT_X.size() + slot_index
-			if slot_occupied.get(slot_id, false):
+			if slot_occupied.get(slot_id, false) or flooded_slots.get(slot_id, false):
 				continue
 			var distance: float = Vector2(SLOT_X[slot_index] - world_position.x,
 				LANE_Z[lane_index] - world_position.z).length()
@@ -330,6 +379,8 @@ func _try_place_tower(world_position: Vector3) -> void:
 	tower.tower_sold.connect(_on_tower_sold)
 	tower_slots[tower] = slot_id
 	slot_occupied[slot_id] = true
+	var tower_lane: int = slot_id / SLOT_X.size()
+	tower.range_multiplier = 0.75 if (GameManager.current_round == 3 and tower_lane == blizzard_lane) else 1.0
 	set_build_kind("")
 
 func _handle_tower_click(world_position: Vector3, button_index: int) -> void:
@@ -360,26 +411,168 @@ func _on_spawn_timer() -> void:
 	if GameManager.state != GameManager.RunState.PLAYING:
 		return
 	spawn_count += 1
-	var is_tank: bool = spawn_count % 4 == 0
-	_spawn_enemy(is_tank, randi_range(0, LANE_Z.size() - 1))
+	if GameManager.current_round == 5 and GameManager.current_horde == 5 and not boss_spawned:
+		boss_spawned = true
+		_queue_lane_alert(randi_range(0, LANE_Z.size() - 1), false, "boss")
+		return
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	var is_tank: bool = spawn_count % int(theme["tank_every"]) == 0
+	var lane_index: int = randi_range(0, LANE_Z.size() - 1)
+	if is_tank:
+		_queue_lane_alert(lane_index, true)
+	else:
+		_spawn_enemy(false, lane_index)
 
-func _spawn_enemy(is_tank: bool, lane_index: int) -> void:
+func _queue_lane_alert(lane_index: int, is_tank: bool, forced_type: StringName = "") -> void:
+	var is_boss: bool = forced_type == "boss"
+	var delay: float = 2.5 if is_boss else 1.8
+	pending_spawns.append({
+		"time_left": delay,
+		"lane_index": lane_index,
+		"is_tank": is_tank,
+		"forced_type": forced_type,
+	})
+	if lane_index >= 0 and lane_index < lane_alert_meshes.size():
+		lane_alert_timers[lane_index] = maxf(lane_alert_timers[lane_index], delay)
+		lane_alert_is_boss[lane_index] = lane_alert_is_boss[lane_index] or is_boss
+		lane_alert_meshes[lane_index].visible = true
+	if is_boss:
+		_spawn_bonus_banner("ALERTA: Rainha Gelida na pista %d!" % (lane_index + 1))
+
+func _update_lane_alerts(delta: float) -> void:
+	alert_pulse_time += delta
+	for i: int in range(pending_spawns.size() - 1, -1, -1):
+		var entry: Dictionary = pending_spawns[i]
+		entry["time_left"] = float(entry["time_left"]) - delta
+		if float(entry["time_left"]) <= 0.0:
+			var lane_index: int = int(entry["lane_index"])
+			var is_tank: bool = bool(entry["is_tank"])
+			var forced_type: StringName = entry["forced_type"] as StringName
+			pending_spawns.remove_at(i)
+			_spawn_enemy(is_tank, lane_index, forced_type)
+	for lane_index: int in range(lane_alert_meshes.size()):
+		if lane_alert_timers[lane_index] > 0.0:
+			lane_alert_timers[lane_index] = maxf(0.0, lane_alert_timers[lane_index] - delta)
+			var is_boss: bool = lane_alert_is_boss[lane_index]
+			var pulse_speed: float = 11.0 if is_boss else 7.0
+			var alpha: float = (0.45 + 0.4 * (0.5 + 0.5 * sin(alert_pulse_time * pulse_speed))) if is_boss else (0.28 + 0.34 * (0.5 + 0.5 * sin(alert_pulse_time * pulse_speed)))
+			var mat: StandardMaterial3D = lane_alert_meshes[lane_index].material_override as StandardMaterial3D
+			mat.albedo_color = Color(0.95, 0.16, 0.42, alpha) if is_boss else Color(1.0, 0.58, 0.12, alpha)
+			lane_alert_meshes[lane_index].scale = Vector3(1.0, 1.8 if is_boss else 1.0, 1.12 if is_boss else 1.0)
+			if lane_alert_timers[lane_index] <= 0.0:
+				lane_alert_meshes[lane_index].visible = false
+				lane_alert_is_boss[lane_index] = false
+
+func _spawn_enemy(is_tank: bool, lane_index: int, forced_type: StringName = "") -> void:
 	var enemy: Enemy3D = ENEMY_SCENE.instantiate() as Enemy3D
-	enemy.enemy_type = "tank" if is_tank else "fast"
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	if forced_type == "boss":
+		enemy.enemy_type = "boss"
+	elif forced_type == "runner":
+		enemy.enemy_type = "fast"
+		enemy.enemy_variant = "runner"
+	else:
+		enemy.enemy_type = "tank" if is_tank else "fast"
+		if enemy.enemy_type == "tank":
+			enemy.enemy_variant = "scarf" if spawn_count % 8 == 0 else "hat"
+		else:
+			enemy.enemy_variant = "runner" if randf() < float(theme["runner_chance"]) else "snowman"
 	var difficulty: float = 1.0 + float(spawn_count / 12) * 0.12
-	enemy.max_health = (95.0 if is_tank else 42.0) * difficulty
-	enemy.move_speed = (38.0 if is_tank else 66.0) * minf(difficulty, 1.35)
-	enemy.reward = 24 if is_tank else 10
-	enemy.base_damage = 2 if is_tank else 1
+	if enemy.enemy_type == "boss":
+		enemy.max_health = 650.0
+		enemy.move_speed = 22.0
+		enemy.reward = 100
+		enemy.base_damage = 5
+	elif enemy.enemy_type == "tank":
+		enemy.max_health = (95.0 if is_tank else 42.0) * difficulty
+		enemy.move_speed = (38.0 if is_tank else 66.0) * minf(difficulty, 1.35)
+		enemy.reward = 24
+		enemy.base_damage = 2
+	else:
+		enemy.max_health = 42.0 * difficulty
+		enemy.move_speed = 66.0 * minf(difficulty, 1.35)
+		enemy.reward = 10
+		enemy.base_damage = 1
+	if enemy.enemy_type != "boss":
+		enemy.max_health *= float(theme["hp_mult"])
+		enemy.move_speed *= float(theme["speed_mult"])
 	enemy.lane_index = lane_index
 	enemy.lane_z = LANE_Z[lane_index]
 	enemies_root.add_child(enemy)
 	enemy.global_position = Vector3(SPAWN_X, 0.24, LANE_Z[lane_index])
 	enemy.reached_port.connect(_on_enemy_reached_port)
+	enemy.killed.connect(_on_enemy_killed)
+	if enemy.enemy_type == "boss":
+		enemy.boss_phase_triggered.connect(_on_boss_phase_triggered)
+
+func _on_boss_phase_triggered(_boss: Enemy3D) -> void:
+	_spawn_bonus_banner("ALERTA: Rainha congelou aliado e invocou corredores!")
+	var alive_allies: Array[Ally3D] = []
+	for node: Node in get_tree().get_nodes_in_group("allies"):
+		var ally: Ally3D = node as Ally3D
+		if ally != null and not ally.dead and not ally.is_queued_for_deletion():
+			alive_allies.append(ally)
+	if alive_allies.size() > 0:
+		alive_allies[randi_range(0, alive_allies.size() - 1)].freeze(4.0)
+	var first_lane: int = randi_range(0, LANE_Z.size() - 1)
+	var second_lane: int = (first_lane + randi_range(1, LANE_Z.size() - 1)) % LANE_Z.size()
+	_queue_lane_alert(first_lane, false, "runner")
+	_queue_lane_alert(second_lane, false, "runner")
+
+func _on_enemy_killed(enemy: Enemy3D) -> void:
+	if enemy != null and enemy.enemy_type == "boss" and GameManager.current_round == 5:
+		GameManager.complete_round()
+
+func _on_horde_changed(horde: int) -> void:
+	if horde > 1 and GameManager.state == GameManager.RunState.PLAYING:
+		if not horde_took_damage:
+			GameManager.add_coins(HORDE_CLEAN_BONUS)
+			_spawn_bonus_banner("Horda limpa! +%d moedas" % HORDE_CLEAN_BONUS)
+		horde_took_damage = false
+	if horde == 5:
+		boss_spawned = false
+		spawn_timer.wait_time = 2.8
+	_apply_round_hazard(horde)
+
+func _apply_round_hazard(horde: int) -> void:
+	if GameManager.current_round == 3:
+		blizzard_lane = randi_range(0, LANE_Z.size() - 1)
+		if blizzard_overlay != null:
+			blizzard_overlay.position.z = LANE_Z[blizzard_lane]
+			blizzard_overlay.visible = true
+		_update_tower_blizzard_modifiers()
+		_spawn_bonus_banner("Nevasca na pista %d! (-25%% alcance)" % (blizzard_lane + 1))
+	else:
+		blizzard_lane = -1
+		if blizzard_overlay != null:
+			blizzard_overlay.visible = false
+		_update_tower_blizzard_modifiers()
+	flooded_slots.clear()
+	if GameManager.current_round == 4 and horde % 2 == 0:
+		var flooded_lane: int = randi_range(0, LANE_Z.size() - 1)
+		for slot_index: int in range(SLOT_X.size()):
+			flooded_slots[flooded_lane * SLOT_X.size() + slot_index] = true
+		_spawn_bonus_banner("Mare Alta: pista %d inundada!" % (flooded_lane + 1))
+	for slot_id: int in range(slot_markers.size()):
+		var mat: StandardMaterial3D = slot_markers[slot_id].material_override as StandardMaterial3D
+		mat.albedo_color = Color(0.16, 0.56, 0.92, 0.8) if flooded_slots.get(slot_id, false) else Color(0.95, 0.79, 0.4, 0.72)
+
+func _update_tower_blizzard_modifiers() -> void:
+	for tower: Variant in tower_slots.keys():
+		var t: Tower3D = tower as Tower3D
+		if t == null or not is_instance_valid(t) or t.is_queued_for_deletion():
+			continue
+		var slot_id: int = int(tower_slots[tower])
+		var tower_lane: int = slot_id / SLOT_X.size()
+		t.range_multiplier = 0.75 if (GameManager.current_round == 3 and tower_lane == blizzard_lane) else 1.0
+
+func _spawn_bonus_banner(text: String) -> void:
+	banner_requested.emit(text, text.begins_with("ALERTA"))
 
 func _on_enemy_reached_port(enemy: Enemy3D) -> void:
 	if enemy == null or enemy.is_queued_for_deletion():
 		return
+	horde_took_damage = true
 	GameManager.lose_life(enemy.base_damage)
 
 func _on_game_state_changed(next_state: StringName) -> void:
@@ -389,12 +582,17 @@ func _on_game_state_changed(next_state: StringName) -> void:
 		spawn_timer.paused = false
 	elif next_state == "victory" or next_state == "defeat":
 		spawn_timer.stop()
+	elif next_state == "round_complete":
+		spawn_timer.stop()
 	elif next_state == "menu":
 		_reset_round()
 
 func _on_round_started() -> void:
 	_reset_round()
-	spawn_timer.wait_time = 3.5
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	_spawn_bonus_banner("Rodada %d: %s" % [GameManager.current_round, str(theme["name"])])
+	_apply_round_hazard(1)
+	spawn_timer.wait_time = 3.5 * float(theme["interval_mult"])
 	spawn_timer.paused = false
 	spawn_timer.start()
 
@@ -411,6 +609,20 @@ func _reset_round() -> void:
 	tower_slots.clear()
 	spawn_count = 0
 	ally_deploy_cooldown = 0.0
+	boss_spawned = false
+	horde_took_damage = false
+	blizzard_lane = -1
+	if blizzard_overlay != null:
+		blizzard_overlay.visible = false
+	flooded_slots.clear()
+	for marker: MeshInstance3D in slot_markers:
+		var mat: StandardMaterial3D = marker.material_override as StandardMaterial3D
+		mat.albedo_color = Color(0.95, 0.79, 0.4, 0.72)
+	pending_spawns.clear()
+	for lane_index: int in range(lane_alert_meshes.size()):
+		lane_alert_timers[lane_index] = 0.0
+		lane_alert_is_boss[lane_index] = false
+		lane_alert_meshes[lane_index].visible = false
 	build_kind = ""
 	build_preview.visible = false
 
