@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://1wmeapk6qp8y" path="res://assets/models/props/Palm.glb" id="3_t6upx"]
 [ext_resource type="PackedScene" uid="uid://cdul27xcjuqt3" path="res://assets/models/props/Palm1.glb" id="4_t1b3k"]
 [ext_resource type="PackedScene" uid="uid://dg1fh4v3267et" path="res://assets/models/props/House.glb" id="5_wa7t5"]
-[ext_resource type="PackedScene" uid="uid://dq3ecj5pmtbx3" path="res://assets/models/Cidade.glb" id="7_v6xhp"]
+[ext_resource type="PackedScene" uid="uid://dq3ecj5pmtbx3" path="res://assets/models/props/Cidade.glb" id="7_v6xhp"]
 
 [sub_resource type="Environment" id="Environment_tropical"]
 background_mode = 1

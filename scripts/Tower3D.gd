@@ -3,6 +3,7 @@ extends Node3D
 
 const PROJECTILE_SCENE: PackedScene = preload("res://scenes/Projectile3D.tscn")
 const NORMAL_TOWER_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
+const FAN_TOWER_MODEL: PackedScene = preload("res://assets/models/props/Ventilador.glb")
 const WORLD_SCALE: float = 0.05
 
 signal tower_clicked(tower: Tower3D)
@@ -155,7 +156,7 @@ func _create_visuals() -> void:
 	if tower_kind == "solar":
 		Model3DUtils.attach_normalized_model(body_visual, NORMAL_TOWER_MODEL, 2.6, "neutral")
 	else:
-		_create_fan_visual()
+		Model3DUtils.attach_normalized_model(body_visual, FAN_TOWER_MODEL, 2.6, "neutral")
 
 	range_preview = MeshInstance3D.new()
 	range_preview.name = "RangePreview"

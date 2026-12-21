@@ -1,0 +1,29 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/GameUIRoot.gd" id="1_rootscript"]
+[ext_resource type="PackedScene" path="res://scenes/ui/InGameHUD.tscn" id="2_ingame"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MainMenu.tscn" id="3_mainmenu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="4_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameOver.tscn" id="5_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PopupModal.tscn" id="6_popup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DialogueUI.tscn" id="7_dialogue"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_rootscript")
+
+[node name="InGameHUD" parent="." instance=ExtResource("2_ingame")]
+
+[node name="MainMenu" parent="." instance=ExtResource("3_mainmenu")]
+
+[node name="SettingsMenu" parent="." instance=ExtResource("4_settings")]
+visible = false
+
+[node name="GameOver" parent="." instance=ExtResource("5_gameover")]
+visible = false
+
+[node name="PopupModal" parent="." instance=ExtResource("6_popup")]
+visible = false
+
+[node name="DialogueUI" parent="." instance=ExtResource("7_dialogue")]
+visible = false

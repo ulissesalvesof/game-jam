@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dasre7gtg8lja"
-path.s3tc="res://.godot/imported/Cidade_PG_875b02fc.png-2565410659589680e16c227833908efa.s3tc.ctex"
+uid="uid://ffjahnhwj2cc"
+path.s3tc="res://.godot/imported/Cidade_PG_875b02fc.png-201360042a8486fec888a44ed6f38fda.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -14,8 +14,8 @@ generator_parameters={
 
 [deps]
 
-source_file="res://assets/models/Cidade_PG_875b02fc.png"
-dest_files=["res://.godot/imported/Cidade_PG_875b02fc.png-2565410659589680e16c227833908efa.s3tc.ctex"]
+source_file="res://assets/models/props/Cidade_PG_875b02fc.png"
+dest_files=["res://.godot/imported/Cidade_PG_875b02fc.png-201360042a8486fec888a44ed6f38fda.s3tc.ctex"]
 
 [params]
 

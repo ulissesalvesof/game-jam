@@ -48,7 +48,8 @@ var slot_markers: Array[MeshInstance3D] = []
 func _ready() -> void:
 	_create_camera_environment()
 	_create_tower_data()
-	_create_board()
+	if not has_node("LevelScenery"):
+		_create_board()
 	_create_slots()
 	_create_preview()
 	spawn_timer.timeout.connect(_on_spawn_timer)
@@ -105,6 +106,8 @@ func _create_camera_environment() -> void:
 	_update_camera_transform()
 	game_camera.current = true
 	_resize_camera()
+	if has_node("LevelScenery"):
+		return
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
 	environment.background_color = Color(0.08, 0.42, 0.4)
