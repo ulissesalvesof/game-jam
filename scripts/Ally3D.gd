@@ -44,7 +44,7 @@ func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 		attack_damage = 28.5
 		attack_cooldown = 0.9
 		attack_range = 40.0
-		reward_cost = 60
+		reward_cost = 80
 
 func _ready() -> void:
 	health = max_health

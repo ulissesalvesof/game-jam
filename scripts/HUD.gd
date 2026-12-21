@@ -63,9 +63,9 @@ func _ready() -> void:
 	_create_boss_bar()
 	_create_notification_stack()
 	_create_help()
-	fan_button.text = "Ventilador 100 (60s)"
+	fan_button.text = "Ventilador 90 (60s)"
 	fan_button.tooltip_text = "Empurra e desacelera inimigos. Dura 60s."
-	solar_button.text = "Refletor 125 (45s)"
+	solar_button.text = "Refletor 120 (45s)"
 	solar_button.tooltip_text = "Dano alto (+25% em alvos lentos). Dura 45s."
 
 func _create_help() -> void:

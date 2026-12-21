@@ -4,6 +4,8 @@ signal build_tower_requested(kind: StringName)
 signal camera_rotate_requested(yaw_delta: float, pitch_delta: float)
 signal camera_zoom_requested(distance_delta: float)
 
+const GAME_TITLE_TEXTURE: Texture2D = preload("res://assets/ui/VeraoXNeve_Titulo.jpeg")
+
 @onready var main_menu: Control = $MainMenu
 @onready var ingame_hud: Control = $InGameHUD
 @onready var settings_menu: Control = $SettingsMenu
@@ -21,6 +23,7 @@ var _pending_popup_action: StringName = ""
 var _pending_dialogue_action: StringName = ""
 var _round_buttons: Array[Button] = []
 var _help_button: Button
+var _menu_title: TextureRect
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -38,6 +41,7 @@ func _ready() -> void:
 	_wire_game_over()
 	_wire_popup_modal()
 	_wire_dialogue_ui()
+	_create_menu_title()
 	_create_round_selector()
 	_create_help_button()
 	_create_camera_controls()
@@ -48,6 +52,7 @@ func _ready() -> void:
 	_on_resources_changed(GameManager.coins, GameManager.lives)
 	_on_countdown_changed(GameManager.time_to_dec_24)
 	_sync_visibility_with_state()
+	get_viewport().size_changed.connect(_layout_menu_title)
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey:
@@ -107,6 +112,28 @@ func _create_round_selector() -> void:
 	menu_items.add_child(selector)
 	menu_items.move_child(selector, 2)
 
+func _create_menu_title() -> void:
+	_menu_title = TextureRect.new()
+	_menu_title.name = "GameTitle"
+	_menu_title.texture = GAME_TITLE_TEXTURE
+	_menu_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_menu_title.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_menu_title.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_menu_title.z_index = 1
+	main_menu.add_child(_menu_title)
+	_layout_menu_title()
+
+func _layout_menu_title() -> void:
+	if _menu_title == null:
+		return
+	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
+	var title_width: float = minf(viewport_size.x * 0.48, 650.0)
+	var title_height: float = title_width * 0.5
+	var margin_right: float = maxf(18.0, viewport_size.x * 0.025)
+	var margin_top: float = maxf(18.0, viewport_size.y * 0.025)
+	_menu_title.position = Vector2(viewport_size.x - title_width - margin_right, margin_top)
+	_menu_title.size = Vector2(title_width, title_height)
+
 func _on_round_selected(round_number: int) -> void:
 	if round_number > GameManager.unlocked_round:
 		return
@@ -149,10 +176,10 @@ func _wire_ingame_hud() -> void:
 	var btn4: BaseButton = ingame_hud.get_node_or_null("BottomBar/HBoxContainer/ButtonSelectAliado3")
 	var config_btn: BaseButton = ingame_hud.get_node_or_null("Configuracao")
 
-	_setup_unit_button(btn1, "guard", "60", "Aliado Padrão (60)", "res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
+	_setup_unit_button(btn1, "guard", "80", "Aliado Padrão (80)", "res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
 	_setup_unit_button(btn2, "surfer", "100", "Atirador (100)", "res://GameJam2026-modelos/Modelos/Atirador.glb")
-	_setup_unit_button(btn3, "fan", "100", "Ventilador de Praia (100)", "res://assets/models/props/Ventilador.glb")
-	_setup_unit_button(btn4, "solar", "125", "Refletor Solar (125)", "res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
+	_setup_unit_button(btn3, "fan", "90", "Ventilador de Praia (90)", "res://assets/models/props/Ventilador.glb")
+	_setup_unit_button(btn4, "solar", "120", "Refletor Solar (120)", "res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
 
 	if config_btn:
 		config_btn.pressed.connect(func() -> void:

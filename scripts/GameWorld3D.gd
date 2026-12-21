@@ -268,7 +268,7 @@ func _create_preview() -> void:
 func _create_tower_data() -> void:
 	fan_data = TowerData.new()
 	fan_data.display_name = "Ventilador de Praia"
-	fan_data.cost = 100
+	fan_data.cost = 90
 	fan_data.upgrade_cost = 60
 	fan_data.damage = 5.0
 	fan_data.cooldown = 1.15
@@ -280,7 +280,7 @@ func _create_tower_data() -> void:
 
 	solar_data = TowerData.new()
 	solar_data.display_name = "Refletor Solar"
-	solar_data.cost = 125
+	solar_data.cost = 120
 	solar_data.upgrade_cost = 80
 	solar_data.damage = 24.0
 	solar_data.cooldown = 1.25
@@ -325,7 +325,7 @@ func _update_build_preview(screen_position: Vector2) -> void:
 		var lane_index: int = _lane_from_z(point.z)
 		if lane_index >= 0:
 			build_preview.global_position = Vector3(ALLY_START_X, 0.34, LANE_Z[lane_index])
-			var cost: int = 60 if build_kind == "guard" else 100
+			var cost: int = 80 if build_kind == "guard" else 100
 			valid = GameManager.coins >= cost and ally_deploy_cooldown <= 0.0
 	else:
 		var slot_id: int = _nearest_slot(point)
@@ -384,7 +384,7 @@ func _try_deploy_ally(world_position: Vector3) -> void:
 	if lane_index < 0 or ally_deploy_cooldown > 0.0:
 		return
 	var is_surfer: bool = build_kind == "surfer"
-	var cost: int = 100 if is_surfer else 60
+	var cost: int = 100 if is_surfer else 80
 	for node: Node in allies_root.get_children():
 		var existing: Ally3D = node as Ally3D
 		if existing != null and existing.lane_index == lane_index and existing.global_position.x < -21.0:
