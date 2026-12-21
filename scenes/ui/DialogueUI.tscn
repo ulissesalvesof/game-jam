@@ -5,72 +5,75 @@
 [ext_resource type="Texture2D" uid="uid://bhwbexgwnqcpw" path="res://assets/UI/DialogoCaixa.png" id="3_7de8d"]
 [ext_resource type="Script" path="res://scripts/DialogueUI.gd" id="4_dlgscript"]
 [ext_resource type="Script" path="res://resources/DialogueLine.gd" id="5_dlgline"]
+[ext_resource type="Texture2D" path="res://assets/UI/Josefina.png" id="6_josefina"]
+[ext_resource type="Texture2D" path="res://assets/UI/Severino.png" id="7_severino"]
+[ext_resource type="Texture2D" path="res://assets/UI/Rainha.png" id="8_rainha"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0qyo7"]
 
 [sub_resource type="Resource" id="DialogueLine_f1_1"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("6_josefina")
 nome = "Josefina"
 fala = "Severino, você tá sentindo esse calafrio?"
 
 [sub_resource type="Resource" id="DialogueLine_f1_2"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Tô sim. Como pode esse frio aqui em Sobral-CE?"
 
 [sub_resource type="Resource" id="DialogueLine_f1_3"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("6_josefina")
 nome = "Josefina"
 fala = "Severino! Olha! Tem bonecos de neve vindo pro nosso jardim!"
 
 [sub_resource type="Resource" id="DialogueLine_f1_4"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Essa não, Josefina! Eles vão invadir nossa casa e roubar os presentes!"
 
 [sub_resource type="Resource" id="DialogueLine_f1_5"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Vamos acabar com eles e salvar o natal!"
 
 [sub_resource type="Resource" id="DialogueLine_f2_1"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("6_josefina")
 nome = "Josefina"
 fala = "Eles estão vindo, Severino!"
 
 [sub_resource type="Resource" id="DialogueLine_f2_2"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "E com mais poder de fogo!"
 
 [sub_resource type="Resource" id="DialogueLine_f3_1"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Eles até podem ser muito, mas são lento como lesma hahaha."
 
 [sub_resource type="Resource" id="DialogueLine_f3_2"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "…"
 
 [sub_resource type="Resource" id="DialogueLine_f3_3"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Égua, falei cedo demais"
 
 [sub_resource type="Resource" id="DialogueLine_f4_1"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("6_josefina")
 nome = "Josefina"
 fala = "Ufa, acho que já estão desistindo."
 
@@ -82,25 +85,25 @@ fala = "(Tremor de terra)"
 
 [sub_resource type="Resource" id="DialogueLine_f4_3"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("6_josefina")
 nome = "Josefina"
 fala = "Sentiu isso, Severino?"
 
 [sub_resource type="Resource" id="DialogueLine_f4_4"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("7_severino")
 nome = "Severino"
 fala = "Sim, Josefina. Tem algo grande vindo…"
 
 [sub_resource type="Resource" id="DialogueLine_f5_1"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("8_rainha")
 nome = "Rainha Gélida"
 fala = "Então são vocês os pivetes que estão derrotando o meu exército de bonecos de neve."
 
 [sub_resource type="Resource" id="DialogueLine_f5_2"]
 script = ExtResource("5_dlgline")
-imagem = ExtResource("1_rmr67")
+imagem = ExtResource("8_rainha")
 nome = "Rainha Gélida"
 fala = "Preparem-se para a fúria da Rainha Gélida!!!"
 
