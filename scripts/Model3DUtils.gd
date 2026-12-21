@@ -26,12 +26,24 @@ static func _apply_missing_texture_fallbacks(meshes: Array[MeshInstance3D]) -> v
 	for mesh_instance: MeshInstance3D in meshes:
 		if mesh_instance.mesh == null:
 			continue
+		if _has_valid_texture(mesh_instance):
+			continue
 		var fallback: StandardMaterial3D = StandardMaterial3D.new()
 		fallback.albedo_texture = COLORMAP
 		fallback.albedo_color = Color.WHITE
 		fallback.roughness = 0.82
 		fallback.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
 		mesh_instance.material_override = fallback
+
+static func _has_valid_texture(mesh_instance: MeshInstance3D) -> bool:
+	var surface_count: int = mesh_instance.mesh.get_surface_count()
+	for i: int in range(surface_count):
+		var mat: Material = mesh_instance.get_active_material(i)
+		if mat is BaseMaterial3D and (mat as BaseMaterial3D).albedo_texture != null:
+			return true
+		if mat is ShaderMaterial:
+			return true
+	return false
 
 static func _get_bounds(root: Node3D, meshes: Array[MeshInstance3D]) -> AABB:
 	var bounds: AABB = AABB()

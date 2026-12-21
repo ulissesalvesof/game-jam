@@ -1,0 +1,86 @@
+[gd_scene format=3 uid="uid://b3krhvk6jb85g"]
+
+[ext_resource type="Texture2D" uid="uid://dtmflyx5rvf1o" path="res://assets/UI/MainMenuBackground.png" id="2_2wh52"]
+[ext_resource type="PackedScene" uid="uid://ogec8man4l7f" path="res://scenes/ui/CustomButton.tscn" id="3_ow34m"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0ykhv"]
+
+[node name="MainMenu" type="Control" unique_id=478662720]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="TextureRect" parent="." unique_id=591197200]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_2wh52")
+expand_mode = 2
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=582993394]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -545.0
+offset_right = 556.0
+grow_vertical = 0
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=1150529984]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_0ykhv")
+accessibility_region = true
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1315593455]
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=1220900978]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=614822695]
+visible = false
+layout_mode = 2
+
+[node name="CustomButton" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1130420599 instance=ExtResource("3_ow34m")]
+custom_minimum_size = Vector2(241.215, 75.48)
+layout_mode = 2
+size_flags_horizontal = 0
+tooltip_text = "JOGAR"
+stretch_mode = 4
+
+[node name="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton" index="0" unique_id=1825916525]
+text = "JOGAR"
+
+[node name="CustomButton2" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2059932078 instance=ExtResource("3_ow34m")]
+custom_minimum_size = Vector2(241.215, 75.48)
+layout_mode = 2
+size_flags_horizontal = 0
+stretch_mode = 4
+
+[node name="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton2" index="0" unique_id=1825916525]
+text = "CREDITOS"
+
+[node name="CustomButton3" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1805367589 instance=ExtResource("3_ow34m")]
+custom_minimum_size = Vector2(241.215, 75.48)
+layout_mode = 2
+size_flags_horizontal = 0
+stretch_mode = 4
+
+[node name="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton3" index="0" unique_id=1825916525]
+text = "SAIR"
+
+[editable path="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton"]
+[editable path="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton2"]
+[editable path="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton3"]

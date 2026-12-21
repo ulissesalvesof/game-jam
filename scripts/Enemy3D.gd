@@ -5,7 +5,7 @@ signal reached_port(enemy: Enemy3D)
 signal killed(enemy: Enemy3D)
 signal boss_phase_triggered(boss: Enemy3D)
 
-const ENEMY_MODEL: PackedScene = preload("res://assets/models/BaseEnemy.fbx")
+const ENEMY_MODEL: PackedScene = preload("res://assets/models/characters/BaseEnemy.fbx")
 const SNOWMAN_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeve.glb")
 const SNOWMAN_HAT_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeveCartola.glb")
 const SNOWMAN_SCARF_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeveCartolaCachecol.glb")
@@ -64,10 +64,8 @@ func _ready() -> void:
 func _visuals_face_camera() -> void:
 	if visual_root == null:
 		return
-	var camera_position: Vector3 = get_viewport().get_camera_3d().global_position
-	visual_root.look_at(Vector3(camera_position.x, visual_root.global_position.y, camera_position.z), Vector3.UP)
-	visual_root.rotate_y(PI)
-	visual_root.rotate_y(deg_to_rad(-90.0))
+	# De frente para a lane (-X)
+	visual_root.rotation = Vector3(0.0, -PI * 0.5, 0.0)
 
 func _physics_process(delta: float) -> void:
 	if dead or is_queued_for_deletion() or GameManager.state != GameManager.RunState.PLAYING:

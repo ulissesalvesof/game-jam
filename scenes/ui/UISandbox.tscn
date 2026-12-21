@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://doinuwodandra"]
+
+[ext_resource type="PackedScene" uid="uid://b3krhvk6jb85g" path="res://scenes/ui/MainMenu.tscn" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="2_settings"]
+[ext_resource type="PackedScene" uid="uid://cwrv7v4d4ixpu" path="res://scenes/ui/GameOver.tscn" id="3_gameover"]
+[ext_resource type="PackedScene" uid="uid://bhuu5usihn5lb" path="res://scenes/ui/PopupModal.tscn" id="4_popup"]
+[ext_resource type="PackedScene" uid="uid://cv53xwi2k8r0t" path="res://scenes/ui/DialogueUI.tscn" id="5_dialogue"]
+
+[node name="UISandbox" type="Control" unique_id=1594423610]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MainMenu" parent="." unique_id=72234287 instance=ExtResource("1_main")]
+layout_mode = 1
+
+[node name="SettingsMenu" parent="." unique_id=107695085 instance=ExtResource("2_settings")]
+visible = false
+layout_mode = 1
+
+[node name="GameOver" parent="." unique_id=1769859721 instance=ExtResource("3_gameover")]
+visible = false
+layout_mode = 1
+
+[node name="PopupModal" parent="." unique_id=153452103 instance=ExtResource("4_popup")]
+visible = false
+layout_mode = 1
+
+[node name="DialogueUI" parent="." unique_id=1613414410 instance=ExtResource("5_dialogue")]
+visible = false
+layout_mode = 1

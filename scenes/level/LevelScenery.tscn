@@ -1,0 +1,125 @@
+[gd_scene format=3 uid="uid://cmltwud4i8i7"]
+
+[ext_resource type="PackedScene" uid="uid://ccm2dqyn2iis0" path="res://assets/models/props/Presente1.glb" id="1_kx7mk"]
+[ext_resource type="PackedScene" uid="uid://c8fohhbdwnxr8" path="res://assets/models/props/Presente2.glb" id="2_t6upx"]
+[ext_resource type="PackedScene" uid="uid://1wmeapk6qp8y" path="res://assets/models/props/Palm.glb" id="3_t6upx"]
+[ext_resource type="PackedScene" uid="uid://cdul27xcjuqt3" path="res://assets/models/props/Palm1.glb" id="4_t1b3k"]
+[ext_resource type="PackedScene" uid="uid://dg1fh4v3267et" path="res://assets/models/props/House.glb" id="5_wa7t5"]
+[ext_resource type="PackedScene" uid="uid://dq3ecj5pmtbx3" path="res://assets/models/props/Cidade.glb" id="7_v6xhp"]
+
+[sub_resource type="Environment" id="Environment_tropical"]
+background_mode = 1
+background_color = Color(0.08, 0.42, 0.4, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.9, 0.85, 1)
+ambient_light_energy = 0.16
+
+[sub_resource type="BoxMesh" id="BoxMesh_sand"]
+size = Vector3(177.15869, 0.7, 209.84204)
+
+[sub_resource type="StandardMaterial3D" id="Mat_sand"]
+albedo_color = Color(0.83, 0.67, 0.39, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gate"]
+size = Vector3(1.2, 1.8, 24)
+
+[sub_resource type="StandardMaterial3D" id="Mat_gate"]
+albedo_color = Color(0.44, 0.25, 0.12, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lane"]
+size = Vector3(62, 0.24, 3.6)
+
+[sub_resource type="StandardMaterial3D" id="Mat_lane_even"]
+albedo_color = Color(0.13, 0.5, 0.42, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_lane_odd"]
+albedo_color = Color(0.17, 0.57, 0.46, 1)
+
+[node name="LevelScenery" type="Node3D" unique_id=76208654]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=540361310]
+environment = SubResource("Environment_tropical")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=914330589]
+transform = Transform3D(0.3491527, -0.6963861, 0.62701964, 3.4838877e-08, 0.66912615, 0.74314874, -0.93707365, -0.2594439, 0.23359598, 0, 12, 0)
+light_color = Color(1, 0.88, 0.68, 1)
+light_energy = 1.3
+light_angular_distance = 23.66
+light_specular = 0.0
+shadow_enabled = true
+shadow_bias = 10.0
+shadow_opacity = 0.8
+shadow_blur = 4.36
+
+[node name="Ground" type="Node3D" parent="." unique_id=860593205]
+
+[node name="Props" type="Node3D" parent="." unique_id=437524644]
+
+[node name="TropicalSand" type="MeshInstance3D" parent="Props" unique_id=1560681389]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.6154785, -0.38, -32.32422)
+mesh = SubResource("BoxMesh_sand")
+skeleton = NodePath("../../Ground")
+surface_material_override/0 = SubResource("Mat_sand")
+
+[node name="Presente1" parent="Props" unique_id=617248769 instance=ExtResource("1_kx7mk")]
+transform = Transform3D(5.0348024, 0, 0, 0, 5.0348024, 0, 0, 0, 5.0348024, -33.566063, 0, 14.341448)
+
+[node name="Presente2" parent="Props" unique_id=61785269 instance=ExtResource("2_t6upx")]
+transform = Transform3D(3.6846154, 0, 3.4311574, 0, 5.034802, 0, -3.4311574, 0, 3.6846154, -34.199028, 0, 9.538197)
+
+[node name="Presente3" parent="Props" unique_id=1178655285 instance=ExtResource("1_kx7mk")]
+transform = Transform3D(-3.1076477, 0, -3.9612823, 0, 5.0348015, 0, 3.9612823, 0, -3.1076477, 23.844887, -0.062332153, 16.61167)
+
+[node name="Presente4" parent="Props" unique_id=921460988 instance=ExtResource("2_t6upx")]
+transform = Transform3D(3.6846154, 0, 3.4311574, 0, 5.034802, 0, -3.4311574, 0, 3.6846154, 32.157547, -0.27741718, 15.491158)
+
+[node name="Palm" parent="Props" unique_id=1661255815 instance=ExtResource("3_t6upx")]
+transform = Transform3D(2.641, 0, 0, 0, 2.641, 0, 0, 0, 2.641, -28.418394, -0.4607153, -13.068965)
+
+[node name="Palm2" parent="Props" unique_id=129939402 instance=ExtResource("3_t6upx")]
+transform = Transform3D(2.5338035, 0, 0.7447951, 0, 2.6409996, 0, -0.7447951, 0, 2.5338035, -37.978077, -0.13571358, 11.98185)
+
+[node name="Palm1" parent="Props" unique_id=354991573 instance=ExtResource("4_t1b3k")]
+transform = Transform3D(2.53, 0, 0, 0, 2.53, 0, 0, 0, 2.53, 27.623604, 0, 15.554779)
+
+[node name="House" parent="Props" unique_id=2101016526 instance=ExtResource("5_wa7t5")]
+transform = Transform3D(-1.2348467e-07, 0, 2.825, 0, 2.825, 0, -2.825, 0, -1.2348467e-07, -35.49772, 0, 0)
+
+[node name="BaseGate" type="MeshInstance3D" parent="Props" unique_id=801512220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.8, -3.3278613, 0)
+mesh = SubResource("BoxMesh_gate")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("Mat_gate")
+
+[node name="Lanes" type="Node3D" parent="Props" unique_id=314366805]
+
+[node name="Lane0" type="MeshInstance3D" parent="Props/Lanes" unique_id=1731623634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -10)
+mesh = SubResource("BoxMesh_lane")
+surface_material_override/0 = SubResource("Mat_lane_even")
+
+[node name="Lane1" type="MeshInstance3D" parent="Props/Lanes" unique_id=753749735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -5)
+mesh = SubResource("BoxMesh_lane")
+surface_material_override/0 = SubResource("Mat_lane_odd")
+
+[node name="Lane2" type="MeshInstance3D" parent="Props/Lanes" unique_id=232331739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("BoxMesh_lane")
+surface_material_override/0 = SubResource("Mat_lane_even")
+
+[node name="Lane3" type="MeshInstance3D" parent="Props/Lanes" unique_id=751811070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 5)
+mesh = SubResource("BoxMesh_lane")
+surface_material_override/0 = SubResource("Mat_lane_odd")
+
+[node name="Lane4" type="MeshInstance3D" parent="Props/Lanes" unique_id=1833529396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 10)
+mesh = SubResource("BoxMesh_lane")
+surface_material_override/0 = SubResource("Mat_lane_even")
+
+[node name="Cidade" type="Node3D" parent="." unique_id=1970447224]
+visible = false
+
+[node name="Cidade2" parent="Cidade" unique_id=2098242287 instance=ExtResource("7_v6xhp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.90904236, 0, -0.30486298)

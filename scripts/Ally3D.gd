@@ -3,8 +3,8 @@ extends Node3D
 
 signal defeated(ally: Ally3D)
 
-const ALLY_MODEL: PackedScene = preload("res://assets/models/BaseAliado.fbx")
-const GENERATOR_WARRIOR_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/GeradorGuerreiro.glb")
+const ALLY_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
+const SHOOTER_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/Atirador.glb")
 const WORLD_SCALE: float = 0.05
 
 @export var max_health: float = 80.0
@@ -49,7 +49,7 @@ func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 func _ready() -> void:
 	health = max_health
 	add_to_group("allies")
-	var model: PackedScene = GENERATOR_WARRIOR_MODEL if ally_type == "guard" else ALLY_MODEL
+	var model: PackedScene = ALLY_MODEL if ally_type == "guard" else SHOOTER_MODEL
 	visual_root = Model3DUtils.attach_normalized_model(self, model, 4.2, "ally")
 	_visuals_face_camera()
 	model_base_position = visual_root.position
@@ -60,11 +60,8 @@ func _ready() -> void:
 func _visuals_face_camera() -> void:
 	if visual_root == null:
 		return
-	var camera_position: Vector3 = get_viewport().get_camera_3d().global_position
-	visual_root.look_at(Vector3(camera_position.x, visual_root.global_position.y, camera_position.z), Vector3.UP)
-	visual_root.rotate_y(PI)
-	visual_root.rotate_y(deg_to_rad(-90.0))
-	visual_root.rotate_y(PI)
+	# De frente para a lane (+X)
+	visual_root.rotation = Vector3(0.0, PI * 0.5, 0.0)
 
 func _physics_process(delta: float) -> void:
 	if dead or GameManager.state != GameManager.RunState.PLAYING:
