@@ -60,6 +60,12 @@ func _process(delta: float) -> void:
 		if next_horde != current_horde:
 			current_horde = next_horde
 			horde_changed.emit(current_horde)
+		if queen_income_active:
+			queen_income_fraction += delta * 10.0
+			var queen_coins: int = int(floor(queen_income_fraction))
+			if queen_coins > 0:
+				queen_income_fraction -= float(queen_coins)
+				add_coins(queen_coins)
 		if time_to_dec_24 <= 0.0:
 			if current_round == 5:
 				time_to_dec_24 = 0.0
@@ -70,12 +76,6 @@ func _process(delta: float) -> void:
 		while income_elapsed >= PASSIVE_INCOME_INTERVAL:
 			income_elapsed -= PASSIVE_INCOME_INTERVAL
 			add_coins(PASSIVE_INCOME_AMOUNT)
-		if queen_income_active:
-			queen_income_fraction += delta * 10.0
-			var queen_coins: int = int(floor(queen_income_fraction))
-			if queen_coins > 0:
-				queen_income_fraction -= float(queen_coins)
-				add_coins(queen_coins)
 
 func start_game() -> void:
 	start_round(selected_round)
