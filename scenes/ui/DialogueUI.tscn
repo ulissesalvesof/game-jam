@@ -19,7 +19,7 @@ fala = "Severino, você tá sentindo esse calafrio?"
 script = ExtResource("5_dlgline")
 imagem = ExtResource("7_severino")
 nome = "Severino"
-fala = "Tô sim. Como pode esse frio aqui em Sobral-CE?"
+fala = "Tô sim. Como pode esse frio aqui no Ceará?"
 
 [sub_resource type="Resource" id="DialogueLine_f1_3"]
 script = ExtResource("5_dlgline")

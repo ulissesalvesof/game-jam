@@ -81,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if camera_drag_active:
 			var movement: Vector2 = motion.position - camera_drag_last_position
 			camera_drag_last_position = motion.position
-			rotate_camera(-movement.x * 0.35, -movement.y * 0.22)
+			rotate_camera(movement.x * 0.14, movement.y * 0.09)
 		elif build_kind != "":
 			_update_build_preview(motion.position)
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
@@ -166,6 +166,11 @@ func rotate_camera(yaw_delta_degrees: float = 0.0, pitch_delta_degrees: float = 
 	camera_yaw += deg_to_rad(yaw_delta_degrees)
 	camera_pitch += pitch_delta_degrees
 	_update_camera_transform()
+
+func zoom_camera(distance_delta: float) -> void:
+	camera_distance = clampf(camera_distance + distance_delta, 36.0, 82.0)
+	_update_camera_transform()
+	_resize_camera()
 
 func _resize_camera() -> void:
 	if game_camera == null:

@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal build_tower_requested(kind: StringName)
 signal camera_rotate_requested(yaw_delta: float, pitch_delta: float)
+signal camera_zoom_requested(distance_delta: float)
 
 @onready var main_menu: Control = $MainMenu
 @onready var ingame_hud: Control = $InGameHUD
@@ -18,6 +19,8 @@ var _camera_drag_last_pos: Vector2 = Vector2.ZERO
 var _is_round_complete: bool = false
 var _pending_popup_action: StringName = ""
 var _pending_dialogue_action: StringName = ""
+var _round_buttons: Array[Button] = []
+var _help_button: Button
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -35,6 +38,8 @@ func _ready() -> void:
 	_wire_game_over()
 	_wire_popup_modal()
 	_wire_dialogue_ui()
+	_create_round_selector()
+	_create_help_button()
 	_create_camera_controls()
 	_create_notification_stack()
 
@@ -74,6 +79,68 @@ func _wire_main_menu() -> void:
 			if not OS.has_feature("web"):
 				get_tree().quit()
 		)
+
+func _create_round_selector() -> void:
+	var menu_items: VBoxContainer = main_menu.get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer") as VBoxContainer
+	if menu_items == null:
+		return
+	var selector: HBoxContainer = HBoxContainer.new()
+	selector.name = "RoundSelector"
+	selector.alignment = BoxContainer.ALIGNMENT_CENTER
+	selector.add_theme_constant_override("separation", 6)
+	var label: Label = Label.new()
+	label.text = "FASE"
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	selector.add_child(label)
+	for round_number: int in range(1, GameManager.ROUND_COUNT + 1):
+		var button: Button = Button.new()
+		button.name = "RoundButton%d" % round_number
+		button.custom_minimum_size = Vector2(38.0, 38.0)
+		button.toggle_mode = true
+		button.text = str(round_number)
+		button.tooltip_text = "Rodada %d: %s" % [round_number, str(GameManager.get_round_theme(round_number)["name"])]
+		button.disabled = round_number > GameManager.unlocked_round
+		button.button_pressed = round_number == GameManager.selected_round
+		button.pressed.connect(_on_round_selected.bind(round_number))
+		selector.add_child(button)
+		_round_buttons.append(button)
+	menu_items.add_child(selector)
+	menu_items.move_child(selector, 2)
+
+func _on_round_selected(round_number: int) -> void:
+	if round_number > GameManager.unlocked_round:
+		return
+	AudioManager.mark_interaction()
+	GameManager.selected_round = round_number
+	for index: int in range(_round_buttons.size()):
+		_round_buttons[index].button_pressed = index + 1 == round_number
+
+func _refresh_round_selector() -> void:
+	for index: int in range(_round_buttons.size()):
+		_round_buttons[index].disabled = index + 1 > GameManager.unlocked_round
+		_round_buttons[index].button_pressed = index + 1 == GameManager.selected_round
+
+func _create_help_button() -> void:
+	_help_button = Button.new()
+	_help_button.name = "HelpButton"
+	_help_button.text = "Ajuda"
+	_help_button.tooltip_text = "Ver instruções da rodada"
+	_help_button.position = Vector2(1080.0, 20.0)
+	_help_button.size = Vector2(82.0, 48.0)
+	_help_button.focus_mode = Control.FOCUS_NONE
+	_help_button.pressed.connect(_on_help_pressed)
+	ingame_hud.add_child(_help_button)
+
+func _on_help_pressed() -> void:
+	AudioManager.mark_interaction()
+	if GameManager.state == GameManager.RunState.PLAYING:
+		GameManager.toggle_pause()
+	_pending_popup_action = "close_help"
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	var instructions: String = "Proteja a base, envie aliados pelas pistas e posicione torres nos marcadores. Use a roda do mouse para controlar o zoom da câmera."
+	if GameManager.current_round == GameManager.ROUND_COUNT:
+		instructions += "\nDerrote a Rainha Gélida para vencer esta rodada."
+	show_popup("AJUDA - RODADA %d" % GameManager.current_round, "Horda %d/%d\nTema: %s\n\n%s" % [GameManager.current_horde, GameManager.HORDE_COUNT, str(theme["name"]), instructions])
 
 func _wire_ingame_hud() -> void:
 	var btn1: BaseButton = ingame_hud.get_node_or_null("BottomBar/HBoxContainer/ButtonSelectAliado")
@@ -180,6 +247,12 @@ func _wire_settings_menu() -> void:
 			else:
 				settings_menu.visible = false
 		)
+	var menu_btn: BaseButton = settings_menu.get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/MainMenuButton")
+	if menu_btn:
+		menu_btn.pressed.connect(func() -> void:
+			AudioManager.mark_interaction()
+			GameManager.return_to_menu()
+		)
 
 func _wire_game_over() -> void:
 	var retry_btn: BaseButton = game_over.get_node_or_null("CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CustomButton")
@@ -223,9 +296,11 @@ func _wire_popup_modal() -> void:
 			_pending_popup_action = ""
 			if action == "start_intro_dialogue":
 				_pending_dialogue_action = "start_game"
-				dialogue_ui.call("start_phase_dialogue", 1)
+				dialogue_ui.call("start_phase_dialogue", GameManager.selected_round)
 			elif action == "show_victory_screen":
 				game_over.visible = true
+			elif action == "close_help" and GameManager.state == GameManager.RunState.PAUSED:
+				GameManager.toggle_pause()
 		)
 
 func show_popup(title_text: String, body_text: String) -> void:
@@ -247,6 +322,10 @@ func _sync_visibility_with_state() -> void:
 		_camera_controls.visible = st == GameManager.RunState.PLAYING
 		if not _camera_controls.visible:
 			_camera_drag_active = false
+	if _help_button:
+		_help_button.visible = st == GameManager.RunState.PLAYING or st == GameManager.RunState.PAUSED
+	if st == GameManager.RunState.MENU:
+		_refresh_round_selector()
 
 func _on_state_changed(next_state: StringName) -> void:
 	_is_round_complete = next_state == "round_complete"
@@ -317,17 +396,28 @@ func _create_camera_controls() -> void:
 	_camera_controls.anchor_right = 0.0
 	_camera_controls.anchor_bottom = 1.0
 	_camera_controls.offset_left = 24.0
-	_camera_controls.offset_top = -90.0
-	_camera_controls.offset_right = 152.0
+	_camera_controls.offset_top = -132.0
+	_camera_controls.offset_right = 168.0
 	_camera_controls.offset_bottom = -20.0
 	add_child(_camera_controls)
+
+	var zoom_button: Button = Button.new()
+	zoom_button.name = "CameraZoomButton"
+	zoom_button.text = "Zoom manual"
+	zoom_button.tooltip_text = "Segure e arraste para cima ou para baixo para ajustar o zoom"
+	zoom_button.focus_mode = Control.FOCUS_NONE
+	zoom_button.mouse_default_cursor_shape = Control.CURSOR_MOVE
+	zoom_button.position = Vector2.ZERO
+	zoom_button.size = Vector2(144.0, 48.0)
+	zoom_button.gui_input.connect(_on_camera_zoom_input)
+	_camera_controls.add_child(zoom_button)
 
 	_camera_drag_button = Button.new()
 	_camera_drag_button.text = "Girar Câmera"
 	_camera_drag_button.focus_mode = Control.FOCUS_NONE
 	_camera_drag_button.mouse_default_cursor_shape = Control.CURSOR_MOVE
-	_camera_drag_button.anchor_right = 1.0
-	_camera_drag_button.anchor_bottom = 1.0
+	_camera_drag_button.position = Vector2(0.0, 58.0)
+	_camera_drag_button.size = Vector2(144.0, 48.0)
 	_camera_drag_button.gui_input.connect(_on_camera_drag_input)
 	_camera_controls.add_child(_camera_drag_button)
 
@@ -343,8 +433,23 @@ func _on_camera_drag_input(event: InputEvent) -> void:
 		var mm: InputEventMouseMotion = event as InputEventMouseMotion
 		var delta_pos: Vector2 = mm.position - _camera_drag_last_pos
 		_camera_drag_last_pos = mm.position
-		camera_rotate_requested.emit(-delta_pos.x * 0.35, -delta_pos.y * 0.22)
+		camera_rotate_requested.emit(delta_pos.x * 0.14, delta_pos.y * 0.09)
 		_camera_drag_button.accept_event()
+
+func _on_camera_zoom_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mb: InputEventMouseButton = event as InputEventMouseButton
+		if mb.button_index != MOUSE_BUTTON_LEFT:
+			return
+		_camera_drag_active = mb.pressed
+		_camera_drag_last_pos = mb.position
+		(_camera_controls.get_node("CameraZoomButton") as Button).accept_event()
+	elif event is InputEventMouseMotion and _camera_drag_active:
+		var mm: InputEventMouseMotion = event as InputEventMouseMotion
+		var delta_pos: Vector2 = mm.position - _camera_drag_last_pos
+		_camera_drag_last_pos = mm.position
+		camera_zoom_requested.emit(delta_pos.y * 0.08)
+		(_camera_controls.get_node("CameraZoomButton") as Button).accept_event()
 
 func _create_notification_stack() -> void:
 	_notification_stack = VBoxContainer.new()
