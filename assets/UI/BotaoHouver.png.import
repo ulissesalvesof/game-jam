@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cy4mmhp7st7pr"
-path="res://.godot/imported/BotaoHouver.png-ec86510987eed89db71b4efc4650468c.ctex"
+path="res://.godot/imported/BotaoHouver.png-bb862385aae13a85c7b1ad629e9f3e51.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/BotaoHouver.png"
-dest_files=["res://.godot/imported/BotaoHouver.png-ec86510987eed89db71b4efc4650468c.ctex"]
+source_file="res://assets/UI/BotaoHouver.png"
+dest_files=["res://.godot/imported/BotaoHouver.png-bb862385aae13a85c7b1ad629e9f3e51.ctex"]
 
 [params]
 

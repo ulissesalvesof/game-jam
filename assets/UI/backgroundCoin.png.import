@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://mvgmb6v73dc2"
-path="res://.godot/imported/backgroundCoin.png-c7880bdc88f1c4e504eb3e367731a96d.ctex"
+path="res://.godot/imported/backgroundCoin.png-727ca4a19a21b8c9a93dbaa5aa15bcb2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/backgroundCoin.png"
-dest_files=["res://.godot/imported/backgroundCoin.png-c7880bdc88f1c4e504eb3e367731a96d.ctex"]
+source_file="res://assets/UI/backgroundCoin.png"
+dest_files=["res://.godot/imported/backgroundCoin.png-727ca4a19a21b8c9a93dbaa5aa15bcb2.ctex"]
 
 [params]
 

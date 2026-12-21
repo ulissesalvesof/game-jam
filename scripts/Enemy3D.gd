@@ -38,6 +38,7 @@ var hit_tween: Tween
 var enemy_variant: StringName = "snowman"
 var boss_phase_done: bool = false
 var slow_indicator: MeshInstance3D
+var runner_wheel: Node3D
 
 func _ready() -> void:
 	health = max_health
@@ -60,6 +61,10 @@ func _ready() -> void:
 	_create_health_bar()
 	_create_slow_indicator()
 	_update_health_bar()
+	if enemy_variant == "runner":
+		runner_wheel = visual_root.find_child("Cylinder.008", true, false) as Node3D
+		if runner_wheel == null:
+			runner_wheel = visual_root.find_child("Cylinder_008", true, false) as Node3D
 
 func _visuals_face_camera() -> void:
 	if visual_root == null:
@@ -86,6 +91,8 @@ func _physics_process(delta: float) -> void:
 		return
 	progress += move_speed * WORLD_SCALE * slow_factor * delta
 	global_position.x = 30.0 - progress
+	if runner_wheel != null:
+		runner_wheel.rotate_z(delta * 10.0 * slow_factor)
 	_update_movement_animation(delta, true)
 	if global_position.x <= -30.0:
 		reached_port.emit(self)

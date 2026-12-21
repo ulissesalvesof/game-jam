@@ -4,7 +4,7 @@ signal build_tower_requested(kind: StringName)
 signal camera_rotate_requested(yaw_delta: float, pitch_delta: float)
 signal camera_zoom_requested(distance_delta: float)
 
-const GAME_TITLE_TEXTURE: Texture2D = preload("res://assets/ui/VeraoXNeve_Titulo.jpeg")
+const GAME_TITLE_TEXTURE: Texture2D = preload("res://assets/UI/logo_12.svg")
 
 @onready var main_menu: Control = $MainMenu
 @onready var ingame_hud: Control = $InGameHUD
@@ -75,10 +75,7 @@ func _wire_main_menu() -> void:
 			show_popup("VÉSPERA DE NATAL", "É noite de véspera de natal. Família reunida e muito calor no fim de ano. Mas uma estranha brisa gelada surge…")
 		)
 	if credits_btn:
-		credits_btn.pressed.connect(func() -> void:
-			AudioManager.mark_interaction()
-			show_popup("CRÉDITOS", "Lacaios do Dia 24 — Game Jam 2026\n\nProteja a praia da Rainha Gélida!\nUse os botões na parte inferior para construir torres e enviar aliados.")
-		)
+		credits_btn.visible = false
 	if quit_btn:
 		quit_btn.pressed.connect(func() -> void:
 			if not OS.has_feature("web"):
@@ -160,9 +157,9 @@ func _create_help_button() -> void:
 
 func _on_help_pressed() -> void:
 	AudioManager.mark_interaction()
+	_pending_popup_action = "close_help"
 	if GameManager.state == GameManager.RunState.PLAYING:
 		GameManager.toggle_pause()
-	_pending_popup_action = "close_help"
 	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
 	var instructions: String = "Proteja a base, envie aliados pelas pistas e posicione torres nos marcadores. Use a roda do mouse para controlar o zoom da câmera."
 	if GameManager.current_round == GameManager.ROUND_COUNT:
@@ -343,7 +340,7 @@ func _sync_visibility_with_state() -> void:
 	var st: GameManager.RunState = GameManager.state
 	main_menu.visible = st == GameManager.RunState.MENU
 	ingame_hud.visible = st == GameManager.RunState.PLAYING or st == GameManager.RunState.PAUSED
-	settings_menu.visible = st == GameManager.RunState.PAUSED
+	settings_menu.visible = st == GameManager.RunState.PAUSED and _pending_popup_action != "close_help"
 	game_over.visible = st == GameManager.RunState.VICTORY or st == GameManager.RunState.DEFEAT or st == GameManager.RunState.ROUND_COMPLETE
 	if _camera_controls:
 		_camera_controls.visible = st == GameManager.RunState.PLAYING

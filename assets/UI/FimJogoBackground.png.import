@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://coas7utglvdkt"
-path="res://.godot/imported/FimJogoBackground.png-d99def2d7de477f9381ffdeccb683ef7.ctex"
+path="res://.godot/imported/FimJogoBackground.png-59034ede25d2d5a7d7ed26c601d8bd15.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/FimJogoBackground.png"
-dest_files=["res://.godot/imported/FimJogoBackground.png-d99def2d7de477f9381ffdeccb683ef7.ctex"]
+source_file="res://assets/UI/FimJogoBackground.png"
+dest_files=["res://.godot/imported/FimJogoBackground.png-59034ede25d2d5a7d7ed26c601d8bd15.ctex"]
 
 [params]
 

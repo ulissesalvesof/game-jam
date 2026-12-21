@@ -23,6 +23,7 @@ var max_lifetime: float = 45.0
 var lifetime_left: float = 45.0
 var lifetime_fill: MeshInstance3D
 var expiring: bool = false
+var fan_propeller: Node3D
 
 func _ready() -> void:
 	add_to_group("towers")
@@ -41,6 +42,8 @@ func configure(data: TowerData, kind: StringName) -> void:
 func _physics_process(delta: float) -> void:
 	if expiring or GameManager.state != GameManager.RunState.PLAYING or tower_data == null:
 		return
+	if fan_propeller != null:
+		fan_propeller.rotate_z(delta * 14.0)
 	lifetime_left = maxf(0.0, lifetime_left - delta)
 	_update_lifetime_bar()
 	if lifetime_left <= 0.0:
@@ -161,7 +164,9 @@ func _create_visuals() -> void:
 	if tower_kind == "solar":
 		Model3DUtils.attach_normalized_model(body_visual, NORMAL_TOWER_MODEL, 2.6, "neutral")
 	else:
-		Model3DUtils.attach_normalized_model(body_visual, FAN_TOWER_MODEL, 2.6, "neutral")
+		var fan_visual: Node3D = Model3DUtils.attach_normalized_model(body_visual, FAN_TOWER_MODEL, 2.6, "neutral")
+		fan_visual.rotation.y = PI
+		fan_propeller = fan_visual.find_child("ELICES", true, false) as Node3D
 
 	range_preview = MeshInstance3D.new()
 	range_preview.name = "RangePreview"

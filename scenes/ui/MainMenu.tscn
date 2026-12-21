@@ -64,6 +64,7 @@ stretch_mode = 4
 text = "JOGAR"
 
 [node name="CustomButton2" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=2059932078 instance=ExtResource("3_ow34m")]
+visible = false
 custom_minimum_size = Vector2(241.215, 75.48)
 layout_mode = 2
 size_flags_horizontal = 0

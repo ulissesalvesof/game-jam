@@ -190,6 +190,7 @@ grow_vertical = 2
 texture = ExtResource("5_en542")
 
 [node name="Configuracao" type="TextureButton" parent="." unique_id=234964423]
+visible = false
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0

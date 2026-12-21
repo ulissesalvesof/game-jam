@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhwbexgwnqcpw"
-path="res://.godot/imported/DialogoCaixa.png-5c953d3ba5c225e66c82ea9cee65e40b.ctex"
+path="res://.godot/imported/DialogoCaixa.png-67db9a4c512d7e84026ee567decc1662.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/DialogoCaixa.png"
-dest_files=["res://.godot/imported/DialogoCaixa.png-5c953d3ba5c225e66c82ea9cee65e40b.ctex"]
+source_file="res://assets/UI/DialogoCaixa.png"
+dest_files=["res://.godot/imported/DialogoCaixa.png-67db9a4c512d7e84026ee567decc1662.ctex"]
 
 [params]
 

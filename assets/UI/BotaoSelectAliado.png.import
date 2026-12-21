@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2415i4cndlv8"
-path="res://.godot/imported/BotaoSelectAliado.png-44dd94fc823eb985b3834e68d81e3786.ctex"
+path="res://.godot/imported/BotaoSelectAliado.png-6693f968977f82687bd659d9498bddff.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/BotaoSelectAliado.png"
-dest_files=["res://.godot/imported/BotaoSelectAliado.png-44dd94fc823eb985b3834e68d81e3786.ctex"]
+source_file="res://assets/UI/BotaoSelectAliado.png"
+dest_files=["res://.godot/imported/BotaoSelectAliado.png-6693f968977f82687bd659d9498bddff.ctex"]
 
 [params]
 
