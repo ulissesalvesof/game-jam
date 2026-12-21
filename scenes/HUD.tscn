@@ -84,13 +84,13 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-text = "Guarda do Porto 80"
+text = "Guerreiro Gerador 80"
 
 [node name="SurferButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-text = "Surfista 110"
+text = "Aliado Base 110"
 
 [node name="FanButton" type="Button" parent="BuildBar/HBoxContainer" unique_name_in_owner=true]
 layout_mode = 2

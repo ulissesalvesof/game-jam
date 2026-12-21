@@ -4,6 +4,7 @@ extends Node3D
 signal defeated(ally: Ally3D)
 
 const ALLY_MODEL: PackedScene = preload("res://assets/models/characters/BaseAliado.fbx")
+const GENERATOR_WARRIOR_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/GeradorGuerreiro.glb")
 const WORLD_SCALE: float = 0.05
 
 @export var max_health: float = 80.0
@@ -23,6 +24,8 @@ var visual_root: Node3D
 var health_fill: MeshInstance3D
 var movement_time: float = 0.0
 var model_base_position: Vector3 = Vector3.ZERO
+var frozen_time: float = 0.0
+var ice_block: MeshInstance3D
 
 func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 	ally_type = kind
@@ -46,7 +49,8 @@ func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 func _ready() -> void:
 	health = max_health
 	add_to_group("allies")
-	visual_root = Model3DUtils.attach_normalized_model(self, ALLY_MODEL, 4.2, "ally")
+	var model: PackedScene = GENERATOR_WARRIOR_MODEL if ally_type == "guard" else ALLY_MODEL
+	visual_root = Model3DUtils.attach_normalized_model(self, model, 4.2, "ally")
 	_visuals_face_camera()
 	model_base_position = visual_root.position
 	_create_base_marker()
@@ -65,10 +69,20 @@ func _visuals_face_camera() -> void:
 func _physics_process(delta: float) -> void:
 	if dead or GameManager.state != GameManager.RunState.PLAYING:
 		return
+	if frozen_time > 0.0:
+		frozen_time = maxf(0.0, frozen_time - delta)
+		if ice_block != null:
+			ice_block.visible = frozen_time > 0.0
+		return
 	attack_left = maxf(0.0, attack_left - delta)
 	var target: Enemy3D = _find_target()
 	if target == null:
 		global_position.x = minf(28.0, global_position.x + move_speed * WORLD_SCALE * delta)
+		if global_position.x >= 28.0:
+			dead = true
+			defeated.emit(self)
+			queue_free()
+			return
 		_update_movement_animation(delta, true)
 		return
 	if global_position.distance_to(target.global_position) > attack_range * WORLD_SCALE:
@@ -114,6 +128,25 @@ func _find_target() -> Enemy3D:
 			best = enemy
 			best_distance = distance
 	return best
+
+func freeze(duration: float) -> void:
+	if dead:
+		return
+	frozen_time = maxf(frozen_time, duration)
+	if ice_block == null:
+		ice_block = MeshInstance3D.new()
+		ice_block.name = "IceBlock"
+		var mesh: BoxMesh = BoxMesh.new()
+		mesh.size = Vector3(1.8, 3.2, 1.8)
+		ice_block.mesh = mesh
+		ice_block.position = Vector3(0.0, 1.6, 0.0)
+		var mat: StandardMaterial3D = StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.88, 1.0, 0.55)
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ice_block.material_override = mat
+		add_child(ice_block)
+	ice_block.visible = true
 
 func take_damage(amount: float) -> void:
 	if dead or is_queued_for_deletion():

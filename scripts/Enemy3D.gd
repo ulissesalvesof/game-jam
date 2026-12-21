@@ -3,8 +3,14 @@ extends Node3D
 
 signal reached_port(enemy: Enemy3D)
 signal killed(enemy: Enemy3D)
+signal boss_phase_triggered(boss: Enemy3D)
 
 const ENEMY_MODEL: PackedScene = preload("res://assets/models/characters/BaseEnemy.fbx")
+const SNOWMAN_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeve.glb")
+const SNOWMAN_HAT_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeveCartola.glb")
+const SNOWMAN_SCARF_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeveCartolaCachecol.glb")
+const SNOWMAN_RUNNER_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/BonecoDeNeveCorredor.glb")
+const QUEEN_MODEL: PackedScene = preload("res://GameJam2026-modelos/Modelos/Rainha.glb")
 const WORLD_SCALE: float = 0.05
 
 @export var max_health: float = 40.0
@@ -27,15 +33,29 @@ var visual_root: Node3D
 var health_fill: MeshInstance3D
 var movement_time: float = 0.0
 var model_base_position: Vector3 = Vector3.ZERO
+var model_base_scale: Vector3 = Vector3.ONE
+var hit_tween: Tween
+var enemy_variant: StringName = "snowman"
+var boss_phase_done: bool = false
 
 func _ready() -> void:
 	health = max_health
 	add_to_group("enemies")
-	visual_root = Model3DUtils.attach_normalized_model(self, ENEMY_MODEL, 4.1, "enemy")
+	var model: PackedScene = SNOWMAN_MODEL
+	if enemy_type == "boss":
+		model = QUEEN_MODEL
+	elif enemy_type == "tank":
+		model = SNOWMAN_SCARF_MODEL if enemy_variant == "scarf" else SNOWMAN_HAT_MODEL
+	elif enemy_variant == "runner":
+		model = SNOWMAN_RUNNER_MODEL
+	elif enemy_variant == "snowman":
+		model = SNOWMAN_MODEL
+	visual_root = Model3DUtils.attach_normalized_model(self, model, 4.1 if enemy_type != "boss" else 5.8, "enemy")
 	_visuals_face_camera()
 	model_base_position = visual_root.position
 	if enemy_type == "tank":
 		visual_root.scale *= 1.16
+	model_base_scale = visual_root.scale
 	_create_health_bar()
 	_update_health_bar()
 
@@ -114,6 +134,10 @@ func take_damage(amount: float, knockback: float = 0.0, new_slow_factor: float =
 		slow_factor = minf(slow_factor, new_slow_factor)
 		slow_time = maxf(slow_time, slow_duration)
 	_flash_damage()
+	_spawn_floating_text("-%d" % maxi(1, int(round(amount))), Color(0.7, 0.92, 1.0) if new_slow_factor < 1.0 else Color(1.0, 0.95, 0.78), 26, 0.5)
+	if enemy_type == "boss" and not boss_phase_done and health > 0.0 and health <= max_health * 0.5:
+		boss_phase_done = true
+		boss_phase_triggered.emit(self)
 	if health <= 0.0:
 		_die(true)
 
@@ -128,9 +152,31 @@ func _die(gave_reward: bool) -> void:
 		return
 	dead = true
 	if gave_reward:
+		_spawn_floating_text("+%d" % reward, Color(1.0, 0.86, 0.25), 34, 0.85, 1.8)
 		killed.emit(self)
 		GameManager.add_coins(reward)
 	queue_free()
+
+func _spawn_floating_text(text: String, color: Color, font_size: int = 28, duration: float = 0.65, rise_height: float = 1.2) -> void:
+	var parent_node: Node = get_parent()
+	if parent_node == null:
+		return
+	var label: Label3D = Label3D.new()
+	label.text = text
+	label.font_size = font_size
+	label.pixel_size = 0.028
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.modulate = color
+	label.outline_size = 6
+	label.outline_modulate = Color(0.06, 0.08, 0.1, 0.9)
+	parent_node.add_child(label)
+	label.global_position = global_position + Vector3(randf_range(-0.35, 0.35), 2.9, randf_range(-0.2, 0.2))
+	var tween: Tween = label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "global_position:y", label.global_position.y + rise_height, duration)
+	tween.tween_property(label, "modulate:a", 0.0, duration).set_delay(duration * 0.3)
+	tween.chain().tween_callback(label.queue_free)
 
 func _create_health_bar() -> void:
 	var bar_root: Node3D = Node3D.new()
@@ -167,7 +213,8 @@ func _update_health_bar() -> void:
 func _flash_damage() -> void:
 	if visual_root == null:
 		return
-	var base_scale: Vector3 = visual_root.scale
-	var tween: Tween = create_tween()
-	tween.tween_property(visual_root, "scale", base_scale * 1.08, 0.06)
-	tween.tween_property(visual_root, "scale", base_scale, 0.09)
+	if hit_tween != null and hit_tween.is_valid():
+		hit_tween.kill()
+	visual_root.scale = model_base_scale * 1.12
+	hit_tween = create_tween()
+	hit_tween.tween_property(visual_root, "scale", model_base_scale, 0.11)
