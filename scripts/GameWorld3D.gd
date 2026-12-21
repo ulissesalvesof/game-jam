@@ -31,7 +31,6 @@ var solar_data: TowerData
 func _ready() -> void:
 	_create_camera_environment()
 	_create_tower_data()
-	_create_board()
 	_create_slots()
 	_create_preview()
 	spawn_timer.timeout.connect(_on_spawn_timer)
@@ -82,23 +81,6 @@ func _create_camera_environment() -> void:
 	game_camera.look_at(Vector3(0.0, 1.0, 0.0), Vector3.UP)
 	game_camera.current = true
 	_resize_camera()
-
-	var environment: Environment = Environment.new()
-	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = Color(0.08, 0.42, 0.4)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.78, 0.9, 0.85)
-	environment.ambient_light_energy = 0.8
-	var world_environment: WorldEnvironment = WorldEnvironment.new()
-	world_environment.environment = environment
-	add_child(world_environment)
-
-	var sunlight: DirectionalLight3D = DirectionalLight3D.new()
-	sunlight.rotation_degrees = Vector3(-48.0, -28.0, 0.0)
-	sunlight.light_color = Color(1.0, 0.88, 0.68)
-	sunlight.light_energy = 1.3
-	sunlight.shadow_enabled = true
-	add_child(sunlight)
 
 func _resize_camera() -> void:
 	if game_camera == null:

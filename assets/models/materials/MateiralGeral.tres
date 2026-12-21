@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://80hixq36v3um"]
+
+[ext_resource type="Texture2D" uid="uid://swegcfmmdf3l" path="res://assets/models/Textures/House_PG_875b02fc.png" id="1_pabms"]
+
+[resource]
+resource_name = "KenneyColormap"
+albedo_texture = ExtResource("1_pabms")
+roughness = 0.85

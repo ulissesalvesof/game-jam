@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://yhs8v7yfiibb"]
+
+[ext_resource type="Texture2D" uid="uid://dgpfrgcdjgy5d" path="res://assets/models/Textures/colormap.png" id="1_cmap"]
+
+[resource]
+resource_name = "KenneyColormap"
+albedo_texture = ExtResource("1_cmap")
+roughness = 0.85

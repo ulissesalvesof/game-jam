@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://b53nuuyyv1433"]
+
+[ext_resource type="FontFile" uid="uid://c2jvtunyxg1vf" path="res://assets/Itim/Itim-Regular.ttf" id="1_itim"]
+[ext_resource type="Texture2D" uid="uid://xhly5yq23xde" path="res://assets/UI/PopUPTitulo.png" id="1_klles"]
+[ext_resource type="PackedScene" uid="uid://cvgfb6jrsfyfh" path="res://scenes/CustomButton.tscn" id="2_btn"]
+[ext_resource type="Texture2D" uid="uid://c6bxihj6opi70" path="res://assets/UI/PopUPText.png" id="3_peoao"]
+
+[node name="PopupModal" type="Control" unique_id=1106274582]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Overlay" type="ColorRect" parent="." unique_id=1966995896]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.06, 0.09, 0.72)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1044815025]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="CenterContainer" unique_id=839818317]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="CenterContainer/PanelContainer" unique_id=1799657219]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/PanelContainer/MarginContainer" unique_id=266901125]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TITULO" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1167217618]
+layout_mode = 2
+texture = ExtResource("1_klles")
+stretch_mode = 4
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TITULO" unique_id=1185834096]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 223.5
+offset_top = -32.5
+offset_right = -223.5
+offset_bottom = 32.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("1_itim")
+theme_override_font_sizes/font_size = 32
+text = "TÍTULO DO POP-UP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1923538923]
+layout_mode = 2
+
+[node name="TEXTO" type="TextureRect" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=1084072104]
+layout_mode = 2
+texture = ExtResource("3_peoao")
+
+[node name="BodyLabel" type="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/TEXTO" unique_id=93345821]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 53.0
+offset_top = -93.0
+offset_right = -53.0
+offset_bottom = 93.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_itim")
+theme_override_font_sizes/font_size = 20
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean a dolor ultricies, dignissim dolor vitae, lacinia quam. Nulla sagittis varius elit in dignissim. Sed laoreet massa et nisl fringilla bibendum. Nullam ornare cursus libero et pretium. Morbi ligula arcu, vestibulum eu urna eget, consequat sodales ante. Pellentesque sodales odio et mollis commodo. Sed hendrerit rutrum ex at convallis. "
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=877511185]
+layout_mode = 2
+
+[node name="CloseButton" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer" unique_id=661915951 instance=ExtResource("2_btn")]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="Label" parent="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CloseButton" index="0" unique_id=1825916525]
+text = "CONTINUAR"
+
+[editable path="CenterContainer/PanelContainer/MarginContainer/VBoxContainer/CloseButton"]

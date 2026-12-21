@@ -4,7 +4,7 @@ extends Node3D
 signal reached_port(enemy: Enemy3D)
 signal killed(enemy: Enemy3D)
 
-const ENEMY_MODEL: PackedScene = preload("res://assets/models/BaseEnemy.fbx")
+const ENEMY_MODEL: PackedScene = preload("res://assets/models/characters/BaseEnemy.fbx")
 const WORLD_SCALE: float = 0.05
 
 @export var max_health: float = 40.0

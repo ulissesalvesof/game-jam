@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://ogec8man4l7f"]
+
+[ext_resource type="Script" uid="uid://1svitcju21tj" path="res://scripts/CustomButton.gd" id="1_cbscript"]
+[ext_resource type="Texture2D" uid="uid://cartauhi6to18" path="res://assets/UI/BotaoNormal.png" id="1_wjiac"]
+[ext_resource type="FontFile" uid="uid://c2jvtunyxg1vf" path="res://assets/Itim/Itim-Regular.ttf" id="2_itim"]
+[ext_resource type="Texture2D" uid="uid://cy4mmhp7st7pr" path="res://assets/UI/BotaoHouver.png" id="2_nl7v6"]
+
+[node name="CustomButton" type="TextureButton" unique_id=1007647481]
+custom_minimum_size = Vector2(220, 64)
+texture_normal = ExtResource("1_wjiac")
+texture_hover = ExtResource("2_nl7v6")
+stretch_mode = 5
+script = ExtResource("1_cbscript")
+normal_text_color = Color(1, 1, 1, 1)
+hover_text_color = Color(0.78039217, 0.25490198, 0.25490198, 1)
+
+[node name="Label" type="Label" parent="." unique_id=1825916525]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_itim")
+theme_override_font_sizes/font_size = 40
+text = "BOTÃO"
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://dma37khcb710d"]
+
+[ext_resource type="FontFile" uid="uid://c2jvtunyxg1vf" path="res://assets/Itim/Itim-Regular.ttf" id="1_itim"]
+[ext_resource type="Texture2D" uid="uid://t4yhrirjag3k" path="res://assets/UI/DialogoRetrato.png" id="1_rmr67"]
+[ext_resource type="Texture2D" uid="uid://bhwbexgwnqcpw" path="res://assets/UI/DialogoCaixa.png" id="3_7de8d"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_0qyo7"]
+
+[node name="DialogueUI" type="Control" unique_id=2077973217]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=121884811]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -245.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 24
+
+[node name="DialoguePanel" type="PanelContainer" parent="MarginContainer" unique_id=1084145288]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_0qyo7")
+
+[node name="InnerMargin" type="MarginContainer" parent="MarginContainer/DialoguePanel" unique_id=2005220757]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer/DialoguePanel/InnerMargin" unique_id=87624748]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="PortraitRect" type="TextureRect" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer" unique_id=916913137]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("1_rmr67")
+stretch_mode = 5
+
+[node name="TextVBox" type="VBoxContainer" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer" unique_id=1908129049]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="SpeakerLabel" type="Label" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer/TextVBox" unique_id=1564479831]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_itim")
+theme_override_font_sizes/font_size = 24
+text = "NOME DO PERSONAGEM"
+
+[node name="TextureRect" type="TextureRect" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer/TextVBox" unique_id=1404507276]
+layout_mode = 2
+texture = ExtResource("3_7de8d")
+
+[node name="DialogueLabel" type="Label" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer/TextVBox/TextureRect" unique_id=738123786]
+custom_minimum_size = Vector2(100, 80.345)
+layout_mode = 0
+offset_left = 33.0
+offset_top = 8.0
+offset_right = 969.0
+offset_bottom = 131.0
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_fonts/font = ExtResource("1_itim")
+theme_override_font_sizes/font_size = 20
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean a dolor ultricies, dignissim dolor vitae, lacinia quam. Nulla sagittis varius elit in dignissim. Sed laoreet massa et nisl fringilla bibendum. Nullam ornare cursus libero et pretium. Morbi ligula arcu, vestibulum eu urna eget, consequat sodales ante. Pellentesque sodales odio et mollis commodo. Sed hendrerit rutrum ex at convallis. Nunc convallis eget ex et ornare. "
+autowrap_mode = 2
+
+[node name="TextureRect2" type="TextureRect" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer/TextVBox" unique_id=1621959738]
+layout_mode = 2
+
+[node name="HintLabel" type="Label" parent="MarginContainer/DialoguePanel/InnerMargin/HBoxContainer/TextVBox/TextureRect2" unique_id=2119697650]
+layout_mode = 0
+offset_top = 8.0
+offset_right = 1030.0
+offset_bottom = 26.0
+theme_override_fonts/font = ExtResource("1_itim")
+theme_override_font_sizes/font_size = 14
+text = "Clique ou aperte Espaço para continuar..."
+horizontal_alignment = 2

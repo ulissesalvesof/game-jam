@@ -3,7 +3,7 @@ extends Node3D
 
 signal defeated(ally: Ally3D)
 
-const ALLY_MODEL: PackedScene = preload("res://assets/models/BaseAliado.fbx")
+const ALLY_MODEL: PackedScene = preload("res://assets/models/characters/BaseAliado.fbx")
 const WORLD_SCALE: float = 0.05
 
 @export var max_health: float = 80.0

@@ -2,20 +2,24 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dgpfrgcdjgy5d"
-path="res://.godot/imported/colormap.png-3c27dc95f3cddabdb9c5898d3eafe108.ctex"
+uid="uid://df43txpa3i5vy"
+path.s3tc="res://.godot/imported/Presente2_PG_875b02fc.png-9560e6209cab4239ee169ecea0d92157.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
+}
+generator_parameters={
+"md5": "a4f4182b58e900b78d7935a15eb413c6"
 }
 
 [deps]
 
-source_file="res://assets/models/colormap.png"
-dest_files=["res://.godot/imported/colormap.png-3c27dc95f3cddabdb9c5898d3eafe108.ctex"]
+source_file="res://assets/models/Textures/Presente2_PG_875b02fc.png"
+dest_files=["res://.godot/imported/Presente2_PG_875b02fc.png-9560e6209cab4239ee169ecea0d92157.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -24,7 +28,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 mipmaps/preserve_alpha_test_coverage=false
 mipmaps/alpha_test_threshold=0.5
@@ -40,4 +44,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0
