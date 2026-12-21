@@ -82,10 +82,10 @@ func _wire_ingame_hud() -> void:
 	var btn4: BaseButton = ingame_hud.get_node_or_null("BottomBar/HBoxContainer/ButtonSelectAliado3")
 	var config_btn: BaseButton = ingame_hud.get_node_or_null("Configuracao")
 
-	_setup_unit_button(btn1, "guard", "80", "Aliado Padrão (80)", "res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
-	_setup_unit_button(btn2, "surfer", "110", "Atirador (110)", "res://GameJam2026-modelos/Modelos/Atirador.glb")
+	_setup_unit_button(btn1, "guard", "60", "Aliado Padrão (60)", "res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
+	_setup_unit_button(btn2, "surfer", "100", "Atirador (100)", "res://GameJam2026-modelos/Modelos/Atirador.glb")
 	_setup_unit_button(btn3, "fan", "100", "Ventilador de Praia (100)", "res://assets/models/props/Ventilador.glb")
-	_setup_unit_button(btn4, "solar", "140", "Refletor Solar (140)", "res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
+	_setup_unit_button(btn4, "solar", "125", "Refletor Solar (125)", "res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
 
 	if config_btn:
 		config_btn.pressed.connect(func() -> void:

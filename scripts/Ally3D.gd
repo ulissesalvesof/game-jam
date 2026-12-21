@@ -34,17 +34,17 @@ func configure(kind: StringName, lane: int, lane_position_z: float) -> void:
 	if kind == "surfer":
 		max_health = 48.0
 		move_speed = 78.0
-		attack_damage = 12.0
+		attack_damage = 11.4
 		attack_cooldown = 0.42
 		attack_range = 62.0
-		reward_cost = 110
+		reward_cost = 100
 	else:
 		max_health = 100.0
 		move_speed = 48.0
-		attack_damage = 30.0
+		attack_damage = 28.5
 		attack_cooldown = 0.9
 		attack_range = 40.0
-		reward_cost = 80
+		reward_cost = 60
 
 func _ready() -> void:
 	health = max_health

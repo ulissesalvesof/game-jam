@@ -37,6 +37,7 @@ var model_base_scale: Vector3 = Vector3.ONE
 var hit_tween: Tween
 var enemy_variant: StringName = "snowman"
 var boss_phase_done: bool = false
+var slow_indicator: MeshInstance3D
 
 func _ready() -> void:
 	health = max_health
@@ -57,6 +58,7 @@ func _ready() -> void:
 		visual_root.scale *= 1.16
 	model_base_scale = visual_root.scale
 	_create_health_bar()
+	_create_slow_indicator()
 	_update_health_bar()
 
 func _visuals_face_camera() -> void:
@@ -72,6 +74,8 @@ func _physics_process(delta: float) -> void:
 		slow_time -= delta
 	else:
 		slow_factor = 1.0
+	if slow_indicator != null:
+		slow_indicator.visible = slow_time > 0.0
 	var blocker: Ally3D = _find_blocker()
 	if blocker != null:
 		_update_movement_animation(delta, false)
@@ -132,6 +136,7 @@ func take_damage(amount: float, knockback: float = 0.0, new_slow_factor: float =
 		slow_factor = minf(slow_factor, new_slow_factor)
 		slow_time = maxf(slow_time, slow_duration)
 	_flash_damage()
+	AudioManager.play_tone(320.0, 0.05, -16.0)
 	_spawn_floating_text("-%d" % maxi(1, int(round(amount))), Color(0.7, 0.92, 1.0) if new_slow_factor < 1.0 else Color(1.0, 0.95, 0.78), 26, 0.5)
 	if enemy_type == "boss" and not boss_phase_done and health > 0.0 and health <= max_health * 0.5:
 		boss_phase_done = true
@@ -150,6 +155,7 @@ func _die(gave_reward: bool) -> void:
 		return
 	dead = true
 	if gave_reward:
+		AudioManager.play_tone(780.0, 0.09, -12.0)
 		_spawn_floating_text("+%d" % reward, Color(1.0, 0.86, 0.25), 34, 0.85, 1.8)
 		killed.emit(self)
 		GameManager.add_coins(reward)
@@ -175,6 +181,22 @@ func _spawn_floating_text(text: String, color: Color, font_size: int = 28, durat
 	tween.tween_property(label, "global_position:y", label.global_position.y + rise_height, duration)
 	tween.tween_property(label, "modulate:a", 0.0, duration).set_delay(duration * 0.3)
 	tween.chain().tween_callback(label.queue_free)
+
+func _create_slow_indicator() -> void:
+	slow_indicator = MeshInstance3D.new()
+	slow_indicator.name = "SlowIndicator"
+	var ring: TorusMesh = TorusMesh.new()
+	ring.inner_radius = 0.72
+	ring.outer_radius = 0.96
+	slow_indicator.mesh = ring
+	slow_indicator.position = Vector3(0.0, 0.14, 0.0)
+	var mat: StandardMaterial3D = StandardMaterial3D.new()
+	mat.albedo_color = Color(0.45, 0.85, 1.0, 0.75)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	slow_indicator.material_override = mat
+	slow_indicator.visible = false
+	add_child(slow_indicator)
 
 func _create_health_bar() -> void:
 	var bar_root: Node3D = Node3D.new()
