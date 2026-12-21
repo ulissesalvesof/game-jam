@@ -33,6 +33,8 @@ var solar_data: TowerData
 var camera_yaw: float = 38.0
 var camera_pitch: float = 30.0
 var camera_distance: float = 61.0
+var camera_drag_active: bool = false
+var camera_drag_last_position: Vector2 = Vector2.ZERO
 var lane_alert_meshes: Array[MeshInstance3D] = []
 var lane_alert_timers: Array[float] = []
 var lane_alert_is_boss: Array[bool] = []
@@ -73,40 +75,55 @@ func _process(delta: float) -> void:
 		spawn_timer.wait_time = interval
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and build_kind != "":
+	if event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event as InputEventMouseMotion
-		_update_build_preview(motion.position)
-	elif event is InputEventMouseButton and event.pressed:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
-			camera_distance = clampf(camera_distance - 3.0, 36.0, 82.0)
-			_update_camera_transform()
-			_resize_camera()
-			return
-		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			camera_distance = clampf(camera_distance + 3.0, 36.0, 82.0)
-			_update_camera_transform()
-			_resize_camera()
-			return
-		var ground_position: Variant = _screen_to_ground(mouse_event.position)
-		if ground_position == null:
-			return
-		var world_position: Vector3 = ground_position
-		if mouse_event.button_index == MOUSE_BUTTON_RIGHT and build_kind != "":
-			set_build_kind("")
-			return
-		if mouse_event.button_index != MOUSE_BUTTON_LEFT and mouse_event.button_index != MOUSE_BUTTON_RIGHT:
-			return
-		if GameManager.state != GameManager.RunState.PLAYING:
-			return
-		if build_kind == "guard" or build_kind == "surfer":
-			if mouse_event.button_index == MOUSE_BUTTON_LEFT:
-				_try_deploy_ally(world_position)
+		if camera_drag_active:
+			var movement: Vector2 = motion.position - camera_drag_last_position
+			camera_drag_last_position = motion.position
+			rotate_camera(-movement.x * 0.35, -movement.y * 0.22)
 		elif build_kind != "":
-			if mouse_event.button_index == MOUSE_BUTTON_LEFT:
-				_try_place_tower(world_position)
-		else:
-			_handle_tower_click(world_position, mouse_event.button_index)
+			_update_build_preview(motion.position)
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var left_button: InputEventMouseButton = event as InputEventMouseButton
+		camera_drag_active = left_button.pressed
+		camera_drag_last_position = left_button.position
+		if not left_button.pressed:
+			return
+		# Keep the existing click-to-build/select behavior while dragging from empty space.
+		_process_world_mouse_press(left_button)
+	elif event is InputEventMouseButton and event.pressed:
+		_process_world_mouse_press(event as InputEventMouseButton)
+
+func _process_world_mouse_press(mouse_event: InputEventMouseButton) -> void:
+	if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+		camera_distance = clampf(camera_distance - 3.0, 36.0, 82.0)
+		_update_camera_transform()
+		_resize_camera()
+		return
+	elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+		camera_distance = clampf(camera_distance + 3.0, 36.0, 82.0)
+		_update_camera_transform()
+		_resize_camera()
+		return
+	var ground_position: Variant = _screen_to_ground(mouse_event.position)
+	if ground_position == null:
+		return
+	var world_position: Vector3 = ground_position
+	if mouse_event.button_index == MOUSE_BUTTON_RIGHT and build_kind != "":
+		set_build_kind("")
+		return
+	if mouse_event.button_index != MOUSE_BUTTON_LEFT and mouse_event.button_index != MOUSE_BUTTON_RIGHT:
+		return
+	if GameManager.state != GameManager.RunState.PLAYING:
+		return
+	if build_kind == "guard" or build_kind == "surfer":
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			_try_deploy_ally(world_position)
+	elif build_kind != "":
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			_try_place_tower(world_position)
+	else:
+		_handle_tower_click(world_position, mouse_event.button_index)
 
 func _create_camera_environment() -> void:
 	game_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
