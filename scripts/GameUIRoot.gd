@@ -82,10 +82,10 @@ func _wire_ingame_hud() -> void:
 	var btn4: BaseButton = ingame_hud.get_node_or_null("BottomBar/HBoxContainer/ButtonSelectAliado3")
 	var config_btn: BaseButton = ingame_hud.get_node_or_null("Configuracao")
 
-	_setup_unit_button(btn1, "guard", "80", "Aliado Padrão (80)", "res://assets/UI/icons/icon_aliado.png")
-	_setup_unit_button(btn2, "surfer", "110", "Atirador (110)", "res://assets/UI/icons/icon_atirador.png")
-	_setup_unit_button(btn3, "fan", "100", "Ventilador de Praia (100)", "res://assets/UI/icons/icon_ventilador.png")
-	_setup_unit_button(btn4, "solar", "140", "Refletor Solar (140)", "res://assets/UI/icons/icon_solar.png")
+	_setup_unit_button(btn1, "guard", "80", "Aliado Padrão (80)", "res://GameJam2026-modelos/Modelos/BaseAliado.fbx")
+	_setup_unit_button(btn2, "surfer", "110", "Atirador (110)", "res://GameJam2026-modelos/Modelos/Atirador.glb")
+	_setup_unit_button(btn3, "fan", "100", "Ventilador de Praia (100)", "res://assets/models/props/Ventilador.glb")
+	_setup_unit_button(btn4, "solar", "140", "Refletor Solar (140)", "res://GameJam2026-modelos/Modelos/TorreNormal-colonly.glb")
 
 	if config_btn:
 		config_btn.pressed.connect(func() -> void:
@@ -93,29 +93,61 @@ func _wire_ingame_hud() -> void:
 			GameManager.toggle_pause()
 		)
 
-func _setup_unit_button(btn: BaseButton, kind: StringName, cost_text: String, tip: String, icon_path: String = "") -> void:
+func _setup_unit_button(btn: BaseButton, kind: StringName, cost_text: String, tip: String, model_path: String = "") -> void:
 	if btn == null:
 		return
 	btn.tooltip_text = tip
 	var cost_label: Label = btn.get_node_or_null("VALOR DE USO")
 	if cost_label:
 		cost_label.text = cost_text
-	if icon_path != "" and ResourceLoader.exists(icon_path):
-		var icon_rect: TextureRect = btn.get_node_or_null("IconPreview")
-		if icon_rect == null:
-			icon_rect = TextureRect.new()
-			icon_rect.name = "IconPreview"
-			icon_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-			icon_rect.anchor_left = 0.12
-			icon_rect.anchor_top = 0.06
-			icon_rect.anchor_right = 0.88
-			icon_rect.anchor_bottom = 0.72
-			btn.add_child(icon_rect)
-			if cost_label:
-				btn.move_child(icon_rect, 0)
-		icon_rect.texture = load(icon_path) as Texture2D
+	if model_path != "" and ResourceLoader.exists(model_path):
+		var old_icon: Node = btn.get_node_or_null("IconPreview")
+		if old_icon:
+			old_icon.queue_free()
+		var sv_container: SubViewportContainer = SubViewportContainer.new()
+		sv_container.name = "IconPreview"
+		sv_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		sv_container.stretch = true
+		sv_container.anchor_left = 0.08
+		sv_container.anchor_top = 0.04
+		sv_container.anchor_right = 0.92
+		sv_container.anchor_bottom = 0.74
+		btn.add_child(sv_container)
+		if cost_label:
+			btn.move_child(sv_container, 0)
+
+		var sv: SubViewport = SubViewport.new()
+		sv.transparent_bg = true
+		sv.own_world_3d = true
+		sv.size = Vector2i(128, 128)
+		sv.render_target_update_mode = SubViewport.UPDATE_ONCE
+		sv_container.add_child(sv)
+
+		var light: DirectionalLight3D = DirectionalLight3D.new()
+		light.rotation_degrees = Vector3(-40.0, 35.0, 0.0)
+		light.light_energy = 1.4
+		sv.add_child(light)
+
+		var env_node: WorldEnvironment = WorldEnvironment.new()
+		var env: Environment = Environment.new()
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		env.ambient_light_color = Color(0.9, 0.95, 1.0)
+		env.ambient_light_energy = 0.9
+		env_node.environment = env
+		sv.add_child(env_node)
+
+		var holder: Node3D = Node3D.new()
+		sv.add_child(holder)
+		var packed: PackedScene = load(model_path) as PackedScene
+		if packed != null:
+			Model3DUtils.attach_normalized_model(holder, packed, 1.8, "icon")
+
+		var cam: Camera3D = Camera3D.new()
+		cam.fov = 38.0
+		cam.position = Vector3(1.15, 1.35, 2.2)
+		sv.add_child(cam)
+		cam.look_at(Vector3(0.0, 0.85, 0.0), Vector3.UP)
+		cam.current = true
 	btn.pressed.connect(func() -> void:
 		AudioManager.mark_interaction()
 		build_tower_requested.emit(kind)
