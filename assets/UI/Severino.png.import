@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0yn3ccbsumtn"
-path="res://.godot/imported/Severino.png-a701e0151559590901eb70b314c71256.ctex"
+path="res://.godot/imported/Severino.png-96bc0f8cc25d521f5874688209a18717.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/Severino.png"
-dest_files=["res://.godot/imported/Severino.png-a701e0151559590901eb70b314c71256.ctex"]
+source_file="res://assets/ui/Severino.png"
+dest_files=["res://.godot/imported/Severino.png-96bc0f8cc25d521f5874688209a18717.ctex"]
 
 [params]
 

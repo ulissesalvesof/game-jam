@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://boppkt2m6xlo8"
-path="res://.godot/imported/Rainha.png-1a756b6bec7f0b857127ed803ad84eb0.ctex"
+path="res://.godot/imported/Rainha.png-aa4b49ffc7e55e3b85179faf8daa5403.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/Rainha.png"
-dest_files=["res://.godot/imported/Rainha.png-1a756b6bec7f0b857127ed803ad84eb0.ctex"]
+source_file="res://assets/ui/Rainha.png"
+dest_files=["res://.godot/imported/Rainha.png-aa4b49ffc7e55e3b85179faf8daa5403.ctex"]
 
 [params]
 

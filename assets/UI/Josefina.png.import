@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1a7drg1paexf"
-path="res://.godot/imported/Josefina.png-40ba97a2ce8737dc953ed5d8b1a27ce1.ctex"
+path="res://.godot/imported/Josefina.png-c51fe3e706af69d71022d6ba1ff49fe5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/UI/Josefina.png"
-dest_files=["res://.godot/imported/Josefina.png-40ba97a2ce8737dc953ed5d8b1a27ce1.ctex"]
+source_file="res://assets/ui/Josefina.png"
+dest_files=["res://.godot/imported/Josefina.png-c51fe3e706af69d71022d6ba1ff49fe5.ctex"]
 
 [params]
 
