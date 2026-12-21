@@ -204,6 +204,9 @@ func _on_resources_changed(coins: int, lives: int) -> void:
 	lives_label.text = "Base: %d" % lives
 
 func _on_countdown_changed(seconds_left: float) -> void:
+	if GameManager.current_round == 5 and seconds_left <= 0.0:
+		countdown_label.text = "Rodada 5 - Derrote a Rainha!"
+		return
 	var whole: int = ceili(seconds_left)
 	var minutes: int = whole / 60
 	var seconds: int = whole % 60
@@ -213,11 +216,12 @@ func _on_horde_changed(horde: int) -> void:
 	countdown_label.text = "Rodada %d - Horda %d/5 - %02d:%02d" % [GameManager.current_round, horde, int(GameManager.time_to_dec_24) / 60, int(GameManager.time_to_dec_24) % 60]
 
 func _on_state_changed(next_state: StringName) -> void:
-	pause_panel.visible = next_state == "paused"
-	if camera_controls != null and next_state != "mute":
-		camera_controls.visible = next_state == "playing"
-		if not camera_controls.visible:
-			camera_drag_active = false
+	if next_state != "mute":
+		pause_panel.visible = next_state == "paused"
+		if camera_controls != null:
+			camera_controls.visible = next_state == "playing"
+			if not camera_controls.visible:
+				camera_drag_active = false
 	if next_state == "menu":
 		warning_panel.visible = true
 		end_panel.visible = false
