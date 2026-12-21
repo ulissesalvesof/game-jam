@@ -26,6 +26,8 @@ var current_round: int = 1
 var selected_round: int = 1
 var unlocked_round: int = 1
 var current_horde: int = 1
+var queen_income_active: bool = false
+var queen_income_fraction: float = 0.0
 const ROUND_COUNT: int = 5
 const HORDE_COUNT: int = 5
 const ROUND_DURATION: float = 120.0
@@ -68,6 +70,12 @@ func _process(delta: float) -> void:
 		while income_elapsed >= PASSIVE_INCOME_INTERVAL:
 			income_elapsed -= PASSIVE_INCOME_INTERVAL
 			add_coins(PASSIVE_INCOME_AMOUNT)
+		if queen_income_active:
+			queen_income_fraction += delta * 10.0
+			var queen_coins: int = int(floor(queen_income_fraction))
+			if queen_coins > 0:
+				queen_income_fraction -= float(queen_coins)
+				add_coins(queen_coins)
 
 func start_game() -> void:
 	start_round(selected_round)
@@ -112,6 +120,17 @@ func _reset_run_resources() -> void:
 	lives = STARTING_LIVES
 	time_to_dec_24 = countdown_total
 	income_elapsed = 0.0
+	queen_income_active = false
+	queen_income_fraction = 0.0
+
+func start_queen_income() -> void:
+	if state == RunState.PLAYING and current_round == ROUND_COUNT:
+		queen_income_active = true
+		queen_income_fraction = 0.0
+
+func stop_queen_income() -> void:
+	queen_income_active = false
+	queen_income_fraction = 0.0
 
 func complete_round() -> void:
 	if state != RunState.PLAYING:
@@ -160,6 +179,7 @@ func lose_life(amount: int = 1) -> void:
 
 func win() -> void:
 	if state == RunState.PLAYING:
+		stop_queen_income()
 		state = RunState.VICTORY
 		get_tree().paused = true
 		ended.emit(true)
@@ -167,6 +187,7 @@ func win() -> void:
 
 func lose() -> void:
 	if state == RunState.PLAYING:
+		stop_queen_income()
 		state = RunState.DEFEAT
 		get_tree().paused = true
 		ended.emit(false)

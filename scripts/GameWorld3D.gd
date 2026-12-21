@@ -505,6 +505,7 @@ func _spawn_enemy(is_tank: bool, lane_index: int, forced_type: StringName = "") 
 	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
 	if forced_type == "boss":
 		enemy.enemy_type = "boss"
+		GameManager.start_queen_income()
 	elif forced_type == "runner":
 		enemy.enemy_type = "fast"
 		enemy.enemy_variant = "runner"
@@ -558,6 +559,7 @@ func _on_boss_phase_triggered(_boss: Enemy3D) -> void:
 
 func _on_enemy_killed(enemy: Enemy3D) -> void:
 	if enemy != null and enemy.enemy_type == "boss" and GameManager.current_round == 5:
+		GameManager.stop_queen_income()
 		GameManager.complete_round()
 
 func _on_horde_changed(horde: int) -> void:
