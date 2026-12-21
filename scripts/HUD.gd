@@ -22,6 +22,14 @@ var camera_drag_button: Button
 var camera_drag_active: bool = false
 var camera_drag_last_position: Vector2 = Vector2.ZERO
 var notification_stack: VBoxContainer
+var boss_bar_container: PanelContainer
+var boss_health_bar: ProgressBar
+var boss_name_label: Label
+var help_button: Button
+var help_panel: Panel
+var help_title_label: Label
+var help_text_label: Label
+var help_was_playing: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -52,7 +60,155 @@ func _ready() -> void:
 	_create_round_menu()
 	_create_next_round_button()
 	_create_camera_controls()
+	_create_boss_bar()
 	_create_notification_stack()
+	_create_help()
+	fan_button.text = "Ventilador 100 (60s)"
+	fan_button.tooltip_text = "Empurra e desacelera inimigos. Dura 60s."
+	solar_button.text = "Refletor 125 (45s)"
+	solar_button.tooltip_text = "Dano alto (+25% em alvos lentos). Dura 45s."
+
+func _create_help() -> void:
+	var top_bar: Panel = get_node("TopBar") as Panel
+	help_button = Button.new()
+	help_button.name = "HelpButton"
+	help_button.text = "Ajuda"
+	help_button.position = Vector2(960.0, 6.0)
+	help_button.size = Vector2(74.0, 34.0)
+	help_button.tooltip_text = "Mostrar ajuda da rodada atual e pausar o jogo"
+	top_bar.add_child(help_button)
+	help_button.pressed.connect(_open_help)
+
+	help_panel = Panel.new()
+	help_panel.name = "HelpPanel"
+	help_panel.visible = false
+	help_panel.anchor_left = 0.5
+	help_panel.anchor_top = 0.5
+	help_panel.anchor_right = 0.5
+	help_panel.anchor_bottom = 0.5
+	help_panel.offset_left = -230.0
+	help_panel.offset_top = -170.0
+	help_panel.offset_right = 230.0
+	help_panel.offset_bottom = 170.0
+	add_child(help_panel)
+
+	help_title_label = Label.new()
+	help_title_label.text = "Ajuda da fase"
+	help_title_label.anchor_right = 1.0
+	help_title_label.offset_left = 20.0
+	help_title_label.offset_top = 18.0
+	help_title_label.offset_right = -20.0
+	help_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help_title_label.add_theme_font_size_override("font_size", 22)
+	help_panel.add_child(help_title_label)
+
+	help_text_label = Label.new()
+	help_text_label.anchor_left = 0.08
+	help_text_label.anchor_top = 0.18
+	help_text_label.anchor_right = 0.92
+	help_text_label.anchor_bottom = 0.78
+	help_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	help_text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	help_text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	help_panel.add_child(help_text_label)
+
+	var close_button: Button = Button.new()
+	close_button.text = "Fechar e voltar"
+	close_button.anchor_left = 0.5
+	close_button.anchor_top = 1.0
+	close_button.anchor_right = 0.5
+	close_button.anchor_bottom = 1.0
+	close_button.offset_left = -90.0
+	close_button.offset_top = -58.0
+	close_button.offset_right = 90.0
+	close_button.offset_bottom = -18.0
+	close_button.pressed.connect(_close_help)
+	help_panel.add_child(close_button)
+
+func _open_help() -> void:
+	AudioManager.mark_interaction()
+	help_was_playing = GameManager.state == GameManager.RunState.PLAYING
+	if help_was_playing:
+		GameManager.toggle_pause()
+		pause_panel.visible = false
+	help_panel.visible = true
+	var theme: Dictionary = GameManager.get_round_theme(GameManager.current_round)
+	var observation: String = "Observação: proteja a base, use aliados nas pistas e posicione torres nos marcadores."
+	if GameManager.current_round == 5:
+		observation = "Observação: a rodada 5 só termina ao derrotar a Rainha. Inimigos comuns têm vida levemente maior."
+	help_title_label.text = "Ajuda - Rodada %d" % GameManager.current_round
+	help_text_label.text = "Horda atual: %d/5\nTema: %s\n%s" % [GameManager.current_horde, str(theme["name"]), observation]
+	show_notification("Ajuda: Rodada %d - Horda %d/5" % [GameManager.current_round, GameManager.current_horde])
+
+func _close_help() -> void:
+	help_panel.visible = false
+	if help_was_playing:
+		GameManager.toggle_pause()
+		help_was_playing = false
+	else:
+		pause_panel.visible = GameManager.state == GameManager.RunState.PAUSED
+
+func _process(_delta: float) -> void:
+	if boss_bar_container == null:
+		return
+	var active_boss: Enemy3D = null
+	if GameManager.state == GameManager.RunState.PLAYING or GameManager.state == GameManager.RunState.PAUSED:
+		for node: Node in get_tree().get_nodes_in_group("enemies"):
+			var enemy: Enemy3D = node as Enemy3D
+			if enemy != null and not enemy.dead and not enemy.is_queued_for_deletion() and enemy.enemy_type == "boss":
+				active_boss = enemy
+				break
+	if active_boss != null:
+		boss_bar_container.visible = true
+		boss_health_bar.max_value = maxf(active_boss.max_health, 1.0)
+		boss_health_bar.value = clampf(active_boss.health, 0.0, active_boss.max_health)
+		boss_name_label.text = "Rainha Gelida  %d / %d" % [ceili(active_boss.health), ceili(active_boss.max_health)]
+	else:
+		boss_bar_container.visible = false
+
+func _create_boss_bar() -> void:
+	boss_bar_container = PanelContainer.new()
+	boss_bar_container.name = "BossBar"
+	boss_bar_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	boss_bar_container.anchor_left = 0.5
+	boss_bar_container.anchor_right = 0.5
+	boss_bar_container.offset_left = -220.0
+	boss_bar_container.offset_top = 60.0
+	boss_bar_container.offset_right = 220.0
+	boss_bar_container.offset_bottom = 94.0
+	boss_bar_container.visible = false
+	boss_bar_container.add_theme_stylebox_override("panel", _make_camera_button_style(Color(0.28, 0.04, 0.14, 0.88), Color(1.0, 0.35, 0.55, 0.85)))
+	var margin: MarginContainer = MarginContainer.new()
+	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 3)
+	margin.add_theme_constant_override("margin_bottom", 4)
+	var vbox: VBoxContainer = VBoxContainer.new()
+	vbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vbox.add_theme_constant_override("separation", 2)
+	boss_name_label = Label.new()
+	boss_name_label.text = "Rainha Gelida"
+	boss_name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	boss_name_label.add_theme_font_size_override("font_size", 11)
+	boss_name_label.modulate = Color(1.0, 0.88, 0.92)
+	boss_health_bar = ProgressBar.new()
+	boss_health_bar.show_percentage = false
+	boss_health_bar.custom_minimum_size = Vector2(0.0, 10.0)
+	boss_health_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color(0.95, 0.22, 0.45)
+	fill.set_corner_radius_all(4)
+	var bg: StyleBoxFlat = StyleBoxFlat.new()
+	bg.bg_color = Color(0.12, 0.04, 0.08, 0.9)
+	bg.set_corner_radius_all(4)
+	boss_health_bar.add_theme_stylebox_override("fill", fill)
+	boss_health_bar.add_theme_stylebox_override("background", bg)
+	vbox.add_child(boss_name_label)
+	vbox.add_child(boss_health_bar)
+	margin.add_child(vbox)
+	boss_bar_container.add_child(margin)
+	add_child(boss_bar_container)
 
 func _create_notification_stack() -> void:
 	notification_stack = VBoxContainer.new()
@@ -61,9 +217,9 @@ func _create_notification_stack() -> void:
 	notification_stack.anchor_left = 0.5
 	notification_stack.anchor_right = 0.5
 	notification_stack.offset_left = -260.0
-	notification_stack.offset_top = 66.0
+	notification_stack.offset_top = 100.0
 	notification_stack.offset_right = 260.0
-	notification_stack.offset_bottom = 260.0
+	notification_stack.offset_bottom = 290.0
 	notification_stack.add_theme_constant_override("separation", 6)
 	add_child(notification_stack)
 

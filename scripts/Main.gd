@@ -14,3 +14,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		GameManager.toggle_pause()
 	elif event.is_action_pressed("mute"):
 		GameManager.toggle_mute()
+	elif event is InputEventKey and event.pressed and not event.echo and GameManager.state == GameManager.RunState.PLAYING:
+		var world: Node = get_node_or_null("GameWorld")
+		if world == null:
+			return
+		match event.keycode:
+			KEY_1:
+				AudioManager.mark_interaction()
+				world._on_hud_build_requested("guard")
+			KEY_2:
+				AudioManager.mark_interaction()
+				world._on_hud_build_requested("surfer")
+			KEY_3:
+				AudioManager.mark_interaction()
+				world._on_hud_build_requested("fan")
+			KEY_4:
+				AudioManager.mark_interaction()
+				world._on_hud_build_requested("solar")
+			KEY_ESCAPE:
+				world._on_hud_build_requested("")

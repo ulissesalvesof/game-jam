@@ -57,5 +57,11 @@ func _apply_hit() -> void:
 		queue_free()
 		return
 	has_hit = true
-	target.take_damage(damage, knockback, slow_factor, slow_duration)
+	var final_damage: float = damage
+	var melted: bool = slow_duration <= 0.0 and target.slow_time > 0.0
+	if melted:
+		final_damage *= 1.25
+	target.take_damage(final_damage, knockback, slow_factor, slow_duration)
+	if melted:
+		target._spawn_floating_text("Derreteu!", Color(1.0, 0.58, 0.15), 28, 0.7, 1.8)
 	queue_free()

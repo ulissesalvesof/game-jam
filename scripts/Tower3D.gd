@@ -21,6 +21,7 @@ var range_multiplier: float = 1.0
 var max_lifetime: float = 45.0
 var lifetime_left: float = 45.0
 var lifetime_fill: MeshInstance3D
+var expiring: bool = false
 
 func _ready() -> void:
 	add_to_group("towers")
@@ -37,13 +38,17 @@ func configure(data: TowerData, kind: StringName) -> void:
 	lifetime_left = max_lifetime
 
 func _physics_process(delta: float) -> void:
-	if GameManager.state != GameManager.RunState.PLAYING or tower_data == null:
+	if expiring or GameManager.state != GameManager.RunState.PLAYING or tower_data == null:
 		return
 	lifetime_left = maxf(0.0, lifetime_left - delta)
 	_update_lifetime_bar()
 	if lifetime_left <= 0.0:
+		expiring = true
+		AudioManager.play_tone(180.0, 0.14, -10.0)
 		tower_sold.emit(self)
-		queue_free()
+		var tween: Tween = create_tween()
+		tween.tween_property(self, "scale", Vector3(1.25, 0.08, 1.25), 0.24)
+		tween.tween_callback(queue_free)
 		return
 	cooldown_left = maxf(0.0, cooldown_left - delta)
 	if cooldown_left > 0.0:

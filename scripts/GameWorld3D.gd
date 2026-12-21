@@ -78,6 +78,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_build_preview(motion.position)
 	elif event is InputEventMouseButton and event.pressed:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			camera_distance = clampf(camera_distance - 3.0, 36.0, 82.0)
+			_update_camera_transform()
+			_resize_camera()
+			return
+		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			camera_distance = clampf(camera_distance + 3.0, 36.0, 82.0)
+			_update_camera_transform()
+			_resize_camera()
+			return
 		var ground_position: Variant = _screen_to_ground(mouse_event.position)
 		if ground_position == null:
 			return
@@ -144,7 +154,8 @@ func _resize_camera() -> void:
 	if viewport_size.y <= 0.0:
 		return
 	var aspect: float = viewport_size.x / viewport_size.y
-	game_camera.size = maxf(48.0, 68.0 / maxf(aspect, 0.1))
+	var zoom_scale: float = camera_distance / 61.0
+	game_camera.size = maxf(48.0, 68.0 / maxf(aspect, 0.1)) * zoom_scale
 
 func _create_board() -> void:
 	_add_box(lanes_root, "TropicalSand", Vector3(66.0, 0.7, 30.0),
@@ -244,7 +255,7 @@ func _create_tower_data() -> void:
 
 	solar_data = TowerData.new()
 	solar_data.display_name = "Refletor Solar"
-	solar_data.cost = 140
+	solar_data.cost = 125
 	solar_data.upgrade_cost = 80
 	solar_data.damage = 24.0
 	solar_data.cooldown = 1.25
@@ -289,7 +300,7 @@ func _update_build_preview(screen_position: Vector2) -> void:
 		var lane_index: int = _lane_from_z(point.z)
 		if lane_index >= 0:
 			build_preview.global_position = Vector3(ALLY_START_X, 0.34, LANE_Z[lane_index])
-			var cost: int = 80 if build_kind == "guard" else 110
+			var cost: int = 60 if build_kind == "guard" else 100
 			valid = GameManager.coins >= cost and ally_deploy_cooldown <= 0.0
 	else:
 		var slot_id: int = _nearest_slot(point)
@@ -348,7 +359,7 @@ func _try_deploy_ally(world_position: Vector3) -> void:
 	if lane_index < 0 or ally_deploy_cooldown > 0.0:
 		return
 	var is_surfer: bool = build_kind == "surfer"
-	var cost: int = 110 if is_surfer else 80
+	var cost: int = 100 if is_surfer else 60
 	for node: Node in allies_root.get_children():
 		var existing: Ally3D = node as Ally3D
 		if existing != null and existing.lane_index == lane_index and existing.global_position.x < -21.0:
@@ -437,6 +448,7 @@ func _queue_lane_alert(lane_index: int, is_tank: bool, forced_type: StringName =
 		lane_alert_is_boss[lane_index] = lane_alert_is_boss[lane_index] or is_boss
 		lane_alert_meshes[lane_index].visible = true
 	if is_boss:
+		AudioManager.play_tone(220.0, 0.24, -8.0)
 		_spawn_bonus_banner("ALERTA: Rainha Gelida na pista %d!" % (lane_index + 1))
 
 func _update_lane_alerts(delta: float) -> void:
@@ -526,6 +538,7 @@ func _on_enemy_killed(enemy: Enemy3D) -> void:
 func _on_horde_changed(horde: int) -> void:
 	if horde > 1 and GameManager.state == GameManager.RunState.PLAYING:
 		if not horde_took_damage:
+			AudioManager.play_tone(660.0, 0.16, -10.0)
 			GameManager.add_coins(HORDE_CLEAN_BONUS)
 			_spawn_bonus_banner("Horda limpa! +%d moedas" % HORDE_CLEAN_BONUS)
 		horde_took_damage = false
@@ -554,7 +567,13 @@ func _apply_round_hazard(horde: int) -> void:
 			flooded_slots[flooded_lane * SLOT_X.size() + slot_index] = true
 		_spawn_bonus_banner("Mare Alta: pista %d inundada!" % (flooded_lane + 1))
 	for slot_id: int in range(slot_markers.size()):
+		if slot_id >= slot_markers.size() or slot_markers[slot_id] == null:
+			continue
+		if slot_markers[slot_id].material_override == null:
+			continue
 		var mat: StandardMaterial3D = slot_markers[slot_id].material_override as StandardMaterial3D
+		if mat == null:
+			continue
 		mat.albedo_color = Color(0.16, 0.56, 0.92, 0.8) if flooded_slots.get(slot_id, false) else Color(0.95, 0.79, 0.4, 0.72)
 
 func _update_tower_blizzard_modifiers() -> void:
